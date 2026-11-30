@@ -136,7 +136,9 @@ Paso por paso:
    entera está en
    ADR-0017. `auto` no inventa un protocolo: elige ese frame cuando el entorno
    identifica una de esas terminales y el bell cuando no. La tabla de qué
-   terminal entiende qué vive en `docs/cli-testing.md`, no en este mapa.
+   terminal entiende qué —incluidos los dos caminos de Windows Terminal 1.26,
+   `OSC 777` y el bell convertido en toast— vive en `docs/cli-testing.md`, no en
+   este mapa.
 9. **El loop** decide qué hacer con el error. Un error `fatal` (URL inválida, stdout
    cerrado) sale con `1`. Todo lo demás se reintenta: primero se calcula la espera,
    después se duerme, y se vuelve a llamar a `stream()`. Si `ctx` se canceló en
