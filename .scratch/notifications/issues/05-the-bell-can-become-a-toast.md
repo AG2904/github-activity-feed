@@ -21,22 +21,25 @@ focused (PR #20012); confirm that in the by-hand pass before stating it as fact.
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] `docs/cli-testing.md` names the two independent Windows Terminal paths and
+Implementado en `66e3bc3`: la tabla separa las dos vías y documenta sus ajustes. Queda
+el chequeo visual del toast en una Windows Terminal 1.26 real, con la versión usada.
+
+- [x] `docs/cli-testing.md` names the two independent Windows Terminal paths and
       their exact settings: `OSC 777` needs 1.26+ **and**
       `profiles.defaults."compatibility.allowOSC777": true`; the bell-to-toast
       path needs 1.26+ **and** `profiles.defaults."bellStyle": "notification"`,
       with no `allowOSC777`.
-- [ ] Both are documented as **off by default**, and the table says that on
+- [x] Both are documented as **off by default**, and the table says that on
       Windows Terminal older than 1.26 neither exists: `osc`/`auto` are silent and
       `bell` is the only signal.
-- [ ] The bell path is documented as carrying **no event text** by construction,
+- [x] The bell path is documented as carrying **no event text** by construction,
       so it cannot be injected.
-- [ ] The bell-style section shows the exact JSON for `notification` alongside the
+- [x] The bell-style section shows the exact JSON for `notification` alongside the
       existing `all`/`audible`/`window`/`taskbar` values.
 - [ ] The by-hand check testifies the result with the terminal and version used.
-- [ ] `docs/cli-flow.md` gains at most one clause: the capability table stays in
+- [x] `docs/cli-flow.md` gains at most one clause: the capability table stays in
       `docs/cli-testing.md`.
-- [ ] No behaviour, flag or output contract changes; no code is touched.
-- [ ] The 1.26 release notes are cited where the two paths are described.
+- [x] No behaviour, flag or output contract changes; no code is touched.
+- [x] The 1.26 release notes are cited where the two paths are described.
