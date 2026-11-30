@@ -53,7 +53,7 @@
     "@types/node": "^26.6.6",
     "@types/supertest": "^7.2.1",
     "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2006",
+    "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.1",
     "supertest": "^7.3.2",
     "typescript": "^6.0.2",
