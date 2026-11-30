@@ -16,14 +16,17 @@ dangerous than it is, and hides the smaller option they probably want.
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] `docs/cli-testing.md` states the difference: `on` for a visible pane, `all`
+Implementado en el ADR y en `docs/cli-testing.md`: `on` para el panel visible, `all`
+suma los invisibles. Sin chequeo manual pendiente; espera revisión y merge.
+
+- [x] `docs/cli-testing.md` states the difference: `on` for a visible pane, `all`
       when invisible panes must pass it too.
-- [ ] The document keeps the decision: the client does not wrap the frame in a
+- [x] The document keeps the decision: the client does not wrap the frame in a
       multiplexer escape and does not change the user's tmux configuration; the
       recommendation stays "use `--notify bell` or enable it yourself".
-- [ ] ADR-0017's rejected-option paragraph is corrected the same way, without
+- [x] ADR-0017's rejected-option paragraph is corrected the same way, without
       changing the option that was rejected or the decision it records.
-- [ ] The tmux source is cited where the two levels are described.
-- [ ] No behaviour, flag or output contract changes; no code is touched.
+- [x] The tmux source is cited where the two levels are described.
+- [x] No behaviour, flag or output contract changes; no code is touched.
