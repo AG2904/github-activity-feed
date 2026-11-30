@@ -471,10 +471,11 @@ pasada a mano antes de tomarlo como hecho. En la terminal integrada de VS Code e
 equivalente es `terminal.integrated.enableBell`.
 
 Dentro de tmux la secuencia **no pasa** por defecto: el multiplexor la filtra. El
-cliente no envuelve el frame en un escape de passthrough, porque eso exige
-`allow-passthrough all` en tu configuración y esa opción apaga el filtrado de tmux
-para **todos** los paneles, no solo este. Si querés notificaciones dentro de tmux,
-usá `--notify bell` o habilitá el passthrough vos mismo.
+cliente no envuelve el frame en un escape de passthrough ni toca tu configuración.
+Si la querés dentro de tmux, `allow-passthrough on` la deja pasar en el panel
+visible, y `all` suma además los paneles que no estás mirando
+([options-table.c](https://raw.githubusercontent.com/tmux/tmux/master/options-table.c)):
+la opción más chica suele ser la que querés. Si no, usá `--notify bell`.
 
 Ninguno de estos ajustes —`allowOSC777`, `bellStyle`, el switch de Ghostty o el
 passthrough de tmux— lo toca el cliente: son tuyos.
