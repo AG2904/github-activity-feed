@@ -112,6 +112,21 @@ func addFilters(fs *flag.FlagSet) (user, repository *string) {
 	return user, repository
 }
 
+// defaultNotify is the mode a watch starts in. Every shown live event rings,
+// because the bell is the one signal that carries no event text at all: it says
+// that something happened without putting a repository's own words anywhere the
+// terminal cannot clean up afterwards (ADR-0017). A reader who wants silence
+// asks for it with --notify=off.
+const defaultNotify = "bell"
+
+// addNotifyFlag registers --notify with the mode the command starts in. It is a
+// function of its own so the default can be pinned by a test: the bell is
+// written to the console device, so no pipe can observe which mode a watch that
+// named no flag ended up in.
+func addNotifyFlag(fs *flag.FlagSet) *string {
+	return fs.String("notify", defaultNotify, "raise a signal outside the feed: "+notify.Values())
+}
+
 // colorEnabled is the single rule for escapes: never by --no-color or
 // NO_COLOR, and only when stdout is a terminal. A pipe gets plain text, which
 // is what makes `feed watch | tee` and `feed watch | jq` safe.

@@ -16,7 +16,7 @@ de abajo queden registrados en `issues/01-the-watch-can-ring.md`.
 | Tickets 02–04 | implementados en esta rama (`ec41468`, `bf6003c`, `16b4c19`) |
 
 Lo que el ticket 01 dejó funcionando: `--notify=off|bell|osc|auto` en `feed watch`,
-`off` por defecto, un bell por evento **mostrado** del stream vivo, el sink escrito
+`bell` por defecto, un bell por evento **mostrado** del stream vivo, el sink escrito
 al dispositivo de consola (`CONOUT$` / `/dev/tty`) y nunca a stdout o stderr,
 rechazo con código `2` de un valor desconocido, y `osc`/`auto` aceptados y mudos
 hasta sus propios tickets.
@@ -25,13 +25,17 @@ hasta sus propios tickets.
 
 - `gofmt -l .` sin salida, `go vet ./...` limpio, `go test -count=1 ./...` completo
   (incluye la suite e2e y los cuatro casos nuevos de `client/test/notify_test.go`).
-- La tarjeta con `--notify bell` es **byte-idéntica** a la del mismo watch sin el
-  flag, y ni stdout ni stderr llevan el bell: eso lo prueba
-  `TestWatchNotificationsLeaveTheStreamsAlone` comparando dos corridas. No hace
+- La tarjeta con `--notify=bell` es **byte-idéntica** a la de `--notify=off`, y ni
+  stdout ni stderr llevan el bell: eso lo prueba
+  `TestWatchNotificationsLeaveTheStreamsAlone` comparando corridas. No hace
   falta revisarlo a mano.
+- El default es `bell`: `TestWatchNotifyStartsAsABell` fija el `DefValue` que el
+  comando registra, y `TestWatchUsageNamesEveryNotifyMode` exige que el `--help`
+  lo nombre. Ninguno de los dos necesita una terminal.
+- La campanada **suena**: el dueño la escuchó en su consola de Windows el 5 de
+  diciembre de 2026, con `--notify bell`. Ese chequeo queda cerrado.
 
 Queda abierto exactamente un punto: el que nunca se puede ver desde un pipe.
-
 ## Chequeo 1 — golangci-lint (hecho)
 
 Corrió el 21 de noviembre de 2026 con la versión exacta de CI:
@@ -76,6 +80,9 @@ el equivalente es `terminal.integrated.enableBell`.
 
 ### B. El cliente suena por un evento vivo
 
+Son dos corridas: la primera no nombra `--notify`, así que verifica el default, y
+la segunda comprueba que `off` lo silencia de verdad.
+
 ```powershell
 # terminal 1 — el relay. GITHUB_WEBHOOK_SECRET es obligatorio: sin él no arranca.
 $env:GITHUB_WEBHOOK_SECRET = "un-secreto-largo-de-prueba"
@@ -84,7 +91,7 @@ npm.cmd run start
 # terminal 2 — el binario
 cd client
 go build -o feed.exe ./cmd/feed
-.\feed.exe watch --relay http://localhost:3000 --notify bell --backfill 0
+.\feed.exe watch --relay http://localhost:3000 --backfill 0
 
 # terminal 3 — el webhook firmado, tal cual el Paso 3 de docs/manual-testing.md
 ```
@@ -125,8 +132,9 @@ propósito.
 ## Qué no hacer
 
 - No agregar un seam inyectable ni un `FEED_NOTIFY_*` para volver observable el
-  bell: la decisión está en ADR-0017 y en la spec, y el `off` por defecto es parte
-  de ella.
+  bell: la decisión está en ADR-0017 y en la spec, el default es `bell` y el seam
+  que fija ese valor es el flag que registra el comando (`addNotifyFlag`), no un
+  hook de test.
 - No tocar `allowOSC777`, `bellStyle` ni el switch de Ghostty desde el código. Son
   del usuario.
 - No marcar el ticket `done`: eso pide merge y el registro de evidencia bajo

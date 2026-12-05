@@ -25,13 +25,13 @@ import (
 // none may reach stdout, so a silent terminal reads as "nothing happened" and
 // not as "it hung", and the event feed stays a contract.
 func watch(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	fs := newFlagSet("watch", stderr, "usage: feed watch [--relay <url>] [--user <login>] [--repo <owner/name>] [--backfill <n>] [--no-color] [--json] [--notify <"+notify.Syntax()+">]")
+	fs := newFlagSet("watch", stderr, "usage: feed watch [--relay <url>] [--user <login>] [--repo <owner/name>] [--backfill <n>] [--no-color] [--json] [--notify <"+notify.Syntax()+">]\n  --notify starts in "+defaultNotify+": every shown live event rings, and the bell carries no event text")
 	relay := fs.String("relay", relayFallback(), "relay base URL")
 	user, repository := addFilters(fs)
 	backfillFlag := fs.Int("backfill", 10, "how many stored events the first connection prints (0 disables)")
 	noColor := fs.Bool("no-color", false, "disable colour and hyperlinks")
 	jsonOut := fs.Bool("json", false, "write each event's payload verbatim")
-	notifyFlag := fs.String("notify", "off", "raise a signal outside the feed: "+notify.Values())
+	notifyFlag := addNotifyFlag(fs)
 	if code, ok := parseFlags(fs, args); !ok {
 		return code
 	}
