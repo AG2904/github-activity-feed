@@ -108,10 +108,12 @@ property rather than a coincidence: the client's runtime spawns no process.
   screen. `off` is the default and the user's first notification is a decision
   they made.
 - **Wrap tmux passthrough by default** — rejected. `tmux` drops these sequences
-  unless `allow-passthrough all` is set, and `all` is the multiplexer's filtering
-  turned off for every pane, not just this one. The documented answer is the
-  sequence, not a weakened terminal setting; a user who wants it inside tmux sets
-  it themselves.
+  unless `allow-passthrough` is set: `on` passes them for a visible pane, and
+  `all` adds the invisible ones, so the narrower setting is the one a reader
+  probably wants and the client still touches neither. The documented answer is
+  the sequence, not a weakened terminal setting; a user who wants it inside tmux
+  sets it themselves
+  ([options-table.c](https://raw.githubusercontent.com/tmux/tmux/master/options-table.c)).
 - **Bell only** — rejected as the only mode, kept as one. It is the one mechanism
   that carries zero bytes of event text, so it is strictly the safest, but it also
   says nothing: a bell rings the same for a merge and a dismissal. `--notify=bell`

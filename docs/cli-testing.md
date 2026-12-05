@@ -429,9 +429,19 @@ pregunta nada.
 
 ### Qué terminal entiende qué
 
+Windows Terminal 1.26 agregó **dos caminos independientes** para notificar: la
+secuencia `OSC 777` y el bell convertido en un toast del sistema. Cada uno tiene su
+propio ajuste y ninguno necesita al otro. Los dos están apagados por defecto, y en una
+versión de Windows Terminal anterior a la 1.26 no existe ninguno: `osc` y `auto`
+quedan en silencio y `bell` es la única señal. Los release notes de la 1.26 los
+anuncian juntos
+([v1.26.2734.0](https://github.com/microsoft/terminal/discussions/20759)).
+
 | Terminal | Secuencia | Qué hace falta |
 | --- | --- | --- |
-| Windows Terminal | `OSC 777` | desde la v1.26 y solo con `profiles.defaults."compatibility.allowOSC777": true`; sin eso, su respuesta es el bell con el estilo que tengas elegido |
+| Windows Terminal 1.26+ | `OSC 777` | `profiles.defaults."compatibility.allowOSC777": true`; apagado por defecto, así que sin eso la secuencia se descarta y solo queda el bell con el estilo que tengas elegido |
+| Windows Terminal 1.26+ | bell → toast | `profiles.defaults."bellStyle": "notification"`; no necesita `allowOSC777` y no es el valor por defecto. El bell es un solo byte: el toast no lleva el texto del evento |
+| Windows Terminal <1.26 | — | ninguno de los dos existe: `osc` y `auto` no muestran nada y `bell` es la única señal |
 | Ghostty | `OSC 9` | entiende la secuencia sin configuración; su propio switch decide si muestra la notificación |
 | iTerm2 | `OSC 9` | lo mismo: la secuencia entra sin configurar, su switch decide |
 | WezTerm | `OSC 9` | sin configuración |
@@ -440,22 +450,32 @@ pregunta nada.
 | Alacritty | — | cae al bell |
 | Terminal.app (macOS) | — | cae al bell |
 
-En Windows Terminal, el bell solo se ve si `bellStyle` no lo apaga. En
-`settings.json`:
+En Windows Terminal, el bell solo se ve si `bellStyle` no lo apaga. Hasta la 1.25 los
+valores son `audible`, `window`, `taskbar`, `all` y `none`; desde la 1.26 se suma
+`notification`, que muestra un toast del sistema. En `settings.json`:
 
 ```json
 "profiles": { "defaults": { "bellStyle": "all" } }
 ```
 
-`audible` suena, `window` parpadea, `taskbar` destaca la barra, `all` hace todo y
-`none` lo apaga: `none` es el falso negativo número uno. En la terminal integrada
-de VS Code el equivalente es `terminal.integrated.enableBell`.
+```json
+"profiles": { "defaults": { "bellStyle": "notification" } }
+```
+
+`audible` suena, `window` parpadea, `taskbar` destaca la barra, `all` hace todo,
+`notification` muestra un toast y `none` lo apaga: `none` es el falso negativo número
+uno. El toast de `notification` no lleva texto del evento —el bell es un solo byte—,
+así que no hay nada que inyectar. Según la implementación de la 1.26 (PR #20012) la
+notificación se suprime mientras la ventana tiene el foco: conviene confirmarlo en la
+pasada a mano antes de tomarlo como hecho. En la terminal integrada de VS Code el
+equivalente es `terminal.integrated.enableBell`.
 
 Dentro de tmux la secuencia **no pasa** por defecto: el multiplexor la filtra. El
-cliente no envuelve el frame en un escape de passthrough, porque eso exige
-`allow-passthrough all` en tu configuración y esa opción apaga el filtrado de tmux
-para **todos** los paneles, no solo este. Si querés notificaciones dentro de tmux,
-usá `--notify bell` o habilitá el passthrough vos mismo.
+cliente no envuelve el frame en un escape de passthrough ni toca tu configuración.
+Si la querés dentro de tmux, `allow-passthrough on` la deja pasar en el panel
+visible, y `all` suma además los paneles que no estás mirando
+([options-table.c](https://raw.githubusercontent.com/tmux/tmux/master/options-table.c)):
+la opción más chica suele ser la que querés. Si no, usá `--notify bell`.
 
 Ninguno de estos ajustes —`allowOSC777`, `bellStyle`, el switch de Ghostty o el
 passthrough de tmux— lo toca el cliente: son tuyos.
