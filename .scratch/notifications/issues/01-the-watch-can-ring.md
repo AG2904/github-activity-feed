@@ -12,7 +12,10 @@ process is spawned and no dependency is added.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
+
+Verificación manual pendiente, con los comandos y el entorno ya relevado:
+[`../manual-verification.md`](../manual-verification.md).
 
 - [ ] `feed watch --notify=bell` rings once per shown live event; `--notify=off`
       and the no-flag default ring for none.
