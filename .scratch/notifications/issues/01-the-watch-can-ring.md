@@ -1,10 +1,10 @@
 # 01: The watch can ring
 
-**What to build:** a developer running `feed watch` can ask for a signal outside
-the feed and get one. The `watch` command gains a `--notify` flag that takes
-`off`, `bell`, `osc` and `auto`; `off` is the default, and this ticket makes
-`bell` real while `osc` and `auto` are accepted and behave as `off` until their
-own ticket lands. One bell is written per event the feed shows, and nothing at all
+**What to build:** a developer running `feed watch` can get a signal outside the
+feed and get one. The `watch` command gains a `--notify` flag that takes `off`,
+`bell`, `osc` and `auto`; `bell` is the default, `off` silences it, and this
+ticket makes `bell` real while `osc` and `auto` are accepted and behave as `off`
+until their own ticket lands. One bell is written per event the feed shows, and nothing at all
 is written for the backfill, for `feed history`, or for an event the local filter
 discards. The signal goes to the console the process is attached to, never to
 stdout or stderr, and with no console attached the whole thing is a no-op. No
@@ -14,11 +14,15 @@ process is spawned and no dependency is added.
 
 **Status:** ready-for-human
 
-Verificación manual pendiente, con los comandos y el entorno ya relevado:
+Verificación manual: el chequeo audible del bell quedó cerrado por el dueño el 5
+de diciembre de 2026; lo que sigue abierto son los frames visuales de los tickets
+03 y 04. Comandos y entorno en
 [`../manual-verification.md`](../manual-verification.md).
 
-- [ ] `feed watch --notify=bell` rings once per shown live event; `--notify=off`
-      and the no-flag default ring for none.
+- [x] `feed watch` without a flag rings once per shown live event, and
+      `--notify=off` rings for none: the bell is audible — confirmed by the owner
+      on a Windows console on 2026-12-05 — and the default is pinned by
+      `TestWatchNotifyStartsAsABell`.
 - [x] An unknown `--notify` value exits `2` and prints the usage line naming the
       four accepted values; `feed watch --help` shows the same four.
 - [x] Nothing new reaches stdout or stderr in any mode: a redirected watch is

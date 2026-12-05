@@ -33,6 +33,7 @@ terminal ──feed watch──▶ cmd/feed/main.go (signal.NotifyContext)
                               │ flags de watch: --relay --user --repo
                               │                 --backfill <n> --no-color --json
                               │                 --notify <off|bell|osc|auto>
+                              │                 (bell por defecto)
                               │ banner "watching <url> · backfill <n>" en stderr
                               ▼
                          internal/cli/watch.go · watch()
@@ -113,7 +114,7 @@ Paso por paso:
    URL cuando no hay hyperlink, y lo suma a la cuenta de lo mostrado.
 7. **La señal** (`internal/notify`) es la segunda decisión de salida de la sesión:
    qué le dice a alguien que no está mirando la terminal que algo pasó. `watch()`
-   la construye con el modo de `--notify` —`off`, `bell`, `osc` o `auto`; `off` por
+   la construye con el modo de `--notify` —`off`, `bell`, `osc` o `auto`; `bell` por
    defecto— y con la consola del proceso (`CONOUT$` en Windows, `/dev/tty` en el
    resto), abierta solo si el modo la pide; sin consola no hay dónde escribir y
    todo es no-op. `stream()` la despierta **después** de que la tarjeta se
@@ -346,8 +347,9 @@ Son las cosas que un lector nuevo rompe sin querer. Cada una tiene su ADR.
   y `feed history` no rinden, y un evento filtrado tampoco. El frame es una
   plantilla fija sobre campos limpiados, con un solo introductor y un solo
   terminador del programa: el texto del evento no puede empezar una secuencia
-  propia. `off` es el default, una señal que no se puede entregar se descarta, y
-  ninguna señal cambia un código de salida (ADR-0017).
+  propia. `bell` es el default y `--notify=off` es cómo se silencia; una señal que
+  no se puede entregar se descarta, y ninguna señal cambia un código de salida
+  (ADR-0017).
 - **La sesión se narra tres veces y nada más.** Un banner al arrancar, una sola
   línea `connected` tras la primera conexión —una reconexión dice
   `watch: reconnected`, nunca un segundo `connected`— y una línea de cuenta al salir.

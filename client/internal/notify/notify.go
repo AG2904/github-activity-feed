@@ -17,8 +17,8 @@ import (
 type Mode int
 
 const (
-	// Off raises nothing. It is the default, because a signal is a decision
-	// the reader makes and not something a binary starts doing on their behalf.
+	// Off raises nothing, and it is how a reader silences a watch that rings by
+	// default. Silence is one decision among four, not an absence of one.
 	Off Mode = iota
 	// Bell rings the terminal bell, which carries no event text at all.
 	Bell
