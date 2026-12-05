@@ -379,8 +379,9 @@ contexto cancelado— están en `TestWatchSaysStoppedWhenItLeavesThroughAFatalEr
 ## Paso 13 — La señal: `--notify`
 
 El feed sigue siendo el mismo; `--notify` decide si además algo suena fuera de la
-terminal. Los cuatro valores son `off`, `bell`, `osc` y `auto`, y `off` es el
-default: sin flag, un watch no rinde nada.
+terminal. Los cuatro valores son `off`, `bell`, `osc` y `auto`, y `bell` es el
+default: sin flag, cada tarjeta mostrada hace sonar la campana, que no lleva ni un
+byte del evento. Para que no suene, se pide: `--notify off`.
 
 ```bash
 ./feed watch --relay http://localhost:3000 --notify bell
@@ -394,15 +395,19 @@ flujos, así que se puede comprobar que no ensucia el contrato:
 ./feed watch --relay http://localhost:3000 --notify bell > out.txt 2> err.txt
 ```
 
-`out.txt` y `err.txt` quedan **byte por byte iguales** a los del mismo watch sin
-el flag: la tarjeta, el banner y la cuenta no cambian. Lo único distinto es algo
-que no está en los archivos.
+`out.txt` y `err.txt` quedan **byte por byte iguales** a los de la misma corrida
+con `--notify=off`: la tarjeta, el banner y la cuenta no cambian. La única
+diferencia es un byte que va al dispositivo de consola y que no está en los
+archivos. Con el default en `bell`, la comparación silenciosa es la que usa `off`
+como referencia: dos corridas que las dos suenan no prueban nada.
 
 Lo que la señal respeta, y conviene probar a mano porque la suite no puede ver la
 consola:
 
 | Caso | Cómo | Qué esperar |
 | --- | --- | --- |
+| ningún flag, pidiendo un bell | `./feed watch --relay http://localhost:3000` y mandar un merge | una campana por tarjeta mostrada, y nada más: stdout y stderr quedan idénticos |
+| silenciarla | `--notify off` en las mismas condiciones | ninguna señal, igual que antes de esta decisión |
 | el backfill no rinde | `--backfill 10 --notify bell` sobre un historial con eventos | las diez tarjetas se imprimen en silencio; el bell llega recién con el primer evento vivo |
 | `feed history` no rinde | `./feed history --relay http://localhost:3000` | ninguna señal, con o sin `--notify` (el flag ni siquiera existe ahí) |
 | un evento filtrado no rinde | `--user nadie --notify bell` y mandar un merge | ni tarjeta ni bell: la regla es "mostrado", no "recibido" |

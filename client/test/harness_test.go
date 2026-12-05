@@ -246,6 +246,8 @@ type result struct {
 func runFeed(t *testing.T, env map[string]string, args ...string) result {
 	t.Helper()
 
+	args = silenceSignal(args)
+
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
@@ -298,6 +300,7 @@ func startFeed(t *testing.T, env map[string]string, args ...string) *runningFeed
 func startProcess(t *testing.T, binary string, env map[string]string, stdout io.Writer, args ...string) *runningFeed {
 	t.Helper()
 
+	args = silenceSignal(args)
 	ctx, cancel := context.WithCancel(context.Background())
 	cmd := exec.CommandContext(ctx, binary, args...)
 	cmd.Env = environment(env)
@@ -525,6 +528,28 @@ func (b *syncBuffer) String() string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.buf.String()
+}
+
+// silenceSignal keeps the suite quiet. A watch rings by default (ADR-0017), and
+// the bell goes to the console the test process is attached to, never to a pipe:
+// a suite that left the default alone would beep once per shown event on a
+// developer's terminal and observe nothing extra. It sits in every path that
+// starts a feed — runFeed, and startProcess behind both streaming starts — so no
+// case escapes it. Which mode a watch that names no flag starts in is pinned in
+// internal/cli, where the flag is registered. A test that is about the signal
+// names --notify itself and is left untouched.
+func silenceSignal(args []string) []string {
+	for _, arg := range args {
+		if arg == "--notify" || strings.HasPrefix(arg, "--notify=") || arg == "--help" || arg == "-h" {
+			return args
+		}
+	}
+	if len(args) == 0 || args[0] != "watch" {
+		return args
+	}
+	silenced := make([]string, len(args), len(args)+2)
+	copy(silenced, args)
+	return append(silenced, "--notify", "off")
 }
 
 // environment starts from the real environment but removes RELAY_URL, so a

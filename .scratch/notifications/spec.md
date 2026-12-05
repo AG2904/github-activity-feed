@@ -16,15 +16,17 @@ already paying attention.
 ## Solution
 
 `feed watch` can raise a desktop notification for each event it shows. It is a
-flag — `--notify` — that is off unless asked for, and it produces the notification
+flag — `--notify` — that starts as a bell and asks for nothing else, and it
+produces the notification
 through the terminal the feed is already running in, not through an operating
 system call. The event's card still lands on stdout exactly as it does today; the
 notification is an additional ping outside the window, courtesy of the emulator
 that turns an escape sequence into a system notification.
 
-Four modes cover the machines people actually use: `off` (the default), `bell`
-for a terminal nobody has taught to notify, `osc` for the escape sequence, and
-`auto` to pick between those from what the terminal advertises. A terminal that
+Four modes cover the machines people actually use: `off` to silence a watch,
+`bell` (the default, and the mode for a terminal nobody has taught to notify),
+`osc` for the escape sequence, and `auto` to pick between those from what the
+terminal advertises. A terminal that
 does not understand the sequence drops it silently, so the failure mode is "no
 notification", never "garbage in the feed".
 
@@ -43,10 +45,10 @@ notification", never "garbage in the feed".
    in the same place as my mail and my calendar reminders.
 5. As a developer whose terminal does not support the sequence, I want the same
    flag to ring the bell instead, so that I still get an audible signal.
-6. As a developer who wants silence, I want notifications off by default, so that
-   installing an update does not start interrupting me.
-7. As a developer who wants to be interrupted, I want to turn notifications on
-   with one flag, without installing a helper, a daemon, or a second binary.
+6. As a developer who wants silence, I want `--notify=off` to silence the watch,
+   so that a bell nobody asked for does not start interrupting me.
+7. As a developer who wants the stronger signal, I want the frame from one flag,
+   without installing a helper, a daemon, or a second binary.
 8. As a developer watching a filtered feed (`--user`, `--repo`), I want to be
    notified only for the events I asked to see, so that the ping and the card
    cannot disagree.
@@ -93,8 +95,9 @@ notification", never "garbage in the feed".
     always the program's own.
 24. As a security reviewer, I want the client to spawn no process at runtime, so
     that a notification can never become a command string.
-25. As a security reviewer, I want the default to be off, so that the feature
-    adds no vector to somebody who never asked for it.
+25. As a security reviewer, I want the default to be the one mode that carries no
+    event text, so that the feature adds no vector to somebody who never asked
+    for anything beyond a bell.
 26. As a security reviewer, I want a test that pins the frame's shape — one
     introducer, one terminator, no control byte in a field — so that the class of
     injection this ADR rejected cannot come back unnoticed.
@@ -111,14 +114,16 @@ notification", never "garbage in the feed".
 31. As a contributor, I want the decision written down as an ADR that names the
     rejected alternative and why, so that the next person does not reopen it as a
     "small fix".
-32. As a person demoing the project, I want the notification to be opt-in per
-    command, so that the recorded demo decides whether it rings.
+32. As a person demoing the project, I want `--notify=off` to decide per command
+    whether it rings, so that the recorded demo is free to be silent.
 
 ## Implementation Decisions
 
 - **Flag surface.** `watch` gains `--notify`, accepting `off`, `bell`, `osc` and
-  `auto`; the default is `off`. An unknown value is a usage error with exit code
-  `2` and the usage line, like the existing flag refusals. `history` does not
+  `auto`; the default is `bell`, the one mode that carries no event text, and
+  `off` is how a reader silences it (ADR-0017, amendment). An unknown value is a
+  usage error with exit code `2` and the usage line, like the existing flag
+  refusals. `history` does not
   grow the flag: it is a question, not a subscription.
 - **One meaning.** The flag decides whether a shown event also rings; it does not
   interact with `--json`, `--no-color` or the filters. A filtered event never
@@ -184,12 +189,16 @@ Two seams, one of them new:
   to stdout or to stderr while the feed is redirected. Prior art: the end-to-end
   cases that drive the binary against a fake relay, and the security cases that
   pin the two streams' contracts.
-- **The encoder (new, and the only new one).** A byte written to a console cannot
-  be observed from a pipe, so the frame's shape is pinned by a unit test beside
-  the new package: exactly one introducer, exactly one terminator, no control
-  byte inside a field, a `;` that becomes a space, a clamped title and body, bidi
-  stripped, no URL, and a plain sentence equal to the coloured card with escapes
-  removed. The environment detection is tested the same way, as a pure function
+- **The encoder, and the flag's default (new).** A byte written to a console
+  cannot be observed from a pipe, so the frame's shape is pinned by a unit test
+  beside the new package: exactly one introducer, exactly one terminator, no
+  control byte inside a field, a `;` that becomes a space, a clamped title and
+  body, bidi stripped, no URL, and a plain sentence equal to the coloured card
+  with escapes removed. The same boundary pins which mode a watch that names no
+  flag starts in, so the flag is registered by `addNotifyFlag`, and the unit test
+  asks it for the `DefValue` the command actually registers. That is production
+  code with one caller, not a hook: no environment knob and no injected seam is
+  added for a test's convenience. The environment detection is tested the same way, as a pure function
   over an injected lookup, so no test depends on the machine it runs on. It is
   the client's first unit test that pins a byte no pipe can observe, and the ADR
   records the reason.

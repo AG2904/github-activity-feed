@@ -1,9 +1,10 @@
 # A notification is an escape sequence, and the client never runs a program
 
-`feed watch` gains an opt-in notification: when an event is shown on the live
-stream, the client writes one terminal escape sequence to the console device and
+`feed watch` gains a notification that starts on and can be silenced: when an
+event is shown on the live stream, the client writes one terminal escape sequence
+to the console device and
 the emulator turns it into a desktop notification. The flag is `--notify`, it
-takes `off` (the default), `bell`, `osc` and `auto`, and it decides one thing —
+takes `bell` (the default), `off`, `osc` and `auto`, and it decides one thing —
 whether a shown event also rings something outside the feed. It never changes
 what stdout carries, which is still events and nothing else.
 
@@ -106,7 +107,8 @@ property rather than a coincidence: the client's runtime spawns no process.
   whose input is a repository's own text, and it also writes event text into the
   notification center, where it outlives the terminal and can reach a lock
   screen. `off` is the default and the user's first notification is a decision
-  they made.
+  they made — superseded for the bell alone by the amendment below, which leaves
+  this argument standing for the frame.
 - **Wrap tmux passthrough by default** — rejected. `tmux` drops these sequences
   unless `allow-passthrough` is set: `on` passes them for a visible pane, and
   `all` adds the invisible ones, so the narrower setting is the one a reader
@@ -117,7 +119,8 @@ property rather than a coincidence: the client's runtime spawns no process.
 - **Bell only** — rejected as the only mode, kept as one. It is the one mechanism
   that carries zero bytes of event text, so it is strictly the safest, but it also
   says nothing: a bell rings the same for a merge and a dismissal. `--notify=bell`
-  exists, `auto` falls back to it, and `off` remains the default.
+  exists, `auto` falls back to it, and it is the mode a watch starts in (see the
+  amendment below).
 
 ## Consequences
 
@@ -148,3 +151,20 @@ What this does not do is worth being explicit about, because it is what the
 other option was for: no click opens the pull request, no unread badge survives
 in the tab, and no inbox is created. The ping tells a person that something
 happened; `feed history` is where they read what it was.
+
+## Amendment — the bell became the default
+
+The original decision left `off` as the default, on the argument that "on" is a
+vector by omission. Half of that argument does not reach the bell. The vector was
+the *frame*: it copies event text into a notification center that outlives the
+terminal and can reach a lock screen. A bell carries no text at all — the same
+property that made it "strictly the safest" above — so nothing it says can be
+injected. The other half was a preference, and the owner of the program is
+entitled to reverse it: silence is now something a reader asks for with
+`--notify=off`, instead of the thing they have to discover.
+
+So `bell` is the mode a watch starts in, and `off`, `osc` and `auto` stay
+reachable as values. Nothing else here moves: the frame's contract, the seam, the
+console device and the refusal to spawn a process are unchanged. One cost is
+real and is the reason the help names the default: a script that runs
+`feed watch` and never meant to ring has to say `--notify=off` itself.

@@ -57,6 +57,11 @@ func TestWatchUsageNamesEveryNotifyMode(t *testing.T) {
 	if !strings.Contains(got.stderr, "--notify <off|bell|osc|auto>") {
 		t.Errorf("stderr = %q, want the usage to name the flag and its values", got.stderr)
 	}
+	// The watch rings out of the box, so the help says so: a default nobody
+	// asked for is only fair when the first line of help mentions it.
+	if !strings.Contains(got.stderr, "--notify starts in bell") {
+		t.Errorf("stderr = %q, want the usage to name the mode a watch starts in", got.stderr)
+	}
 }
 
 // The signal is not output: with the same event on the wire, a watch that
