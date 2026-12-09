@@ -21,7 +21,7 @@ focused (PR #20012); confirm that in the by-hand pass before stating it as fact.
 
 **Blocked by:** None
 
-**Status:** ready-for-human
+**Status:** done
 
 Implementado en `66e3bc3`: la tabla separa las dos vías y documenta sus ajustes. Queda
 el chequeo visual del toast en una Windows Terminal 1.26 real, con la versión usada.
@@ -38,7 +38,7 @@ el chequeo visual del toast en una Windows Terminal 1.26 real, con la versión u
       so it cannot be injected.
 - [x] The bell-style section shows the exact JSON for `notification` alongside the
       existing `all`/`audible`/`window`/`taskbar` values.
-- [ ] The by-hand check testifies the result with the terminal and version used.
+- [x] The by-hand check testifies the result with the terminal and version used.
 - [x] `docs/cli-flow.md` gains at most one clause: the capability table stays in
       `docs/cli-testing.md`.
 - [x] No behaviour, flag or output contract changes; no code is touched.

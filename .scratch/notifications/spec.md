@@ -218,8 +218,10 @@ the terminal's and the desktop's to get right.
 - **Any OS notifier.** No PowerShell, no `osascript`, no `notify-send`, no
   third-party notification library, no AppUserModelID, no Start Menu shortcut.
 - **tmux passthrough.** The client does not wrap the frame in a multiplexer
-  escape, because that requires the user to allow passthrough for every pane. The
-  limitation is documented instead.
+  escape and does not touch `allow-passthrough`: the setting belongs to the user,
+  and `on` already reaches the pane you are looking at, with `all` adding the
+  ones you are not. The limitation is documented instead (ADR-0017,
+  `docs/cli-testing.md`).
 - **Probing the terminal** for notification support.
 - **Notifications for history or backfill**, or for any command other than
   `watch`.

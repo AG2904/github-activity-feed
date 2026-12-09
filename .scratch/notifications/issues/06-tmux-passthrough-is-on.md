@@ -16,7 +16,7 @@ dangerous than it is, and hides the smaller option they probably want.
 
 **Blocked by:** None
 
-**Status:** ready-for-human
+**Status:** done
 
 Implementado en el ADR y en `docs/cli-testing.md`: `on` para el panel visible, `all`
 suma los invisibles. Sin chequeo manual pendiente; espera revisión y merge.

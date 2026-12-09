@@ -17,7 +17,9 @@ process is spawned and no dependency is added.
 Verificación manual: el chequeo audible del bell quedó cerrado por el dueño el 5
 de diciembre de 2026; lo que sigue abierto son los frames visuales de los tickets
 03 y 04. Comandos y entorno en
-[`../manual-verification.md`](../manual-verification.md).
+[`docs/cli-testing.md`](../../../docs/cli-testing.md) (Paso 13), y la observación
+manual completa en
+[`docs/tickets/notifications/01-the-watch-can-ring.md`](../../../docs/tickets/notifications/01-the-watch-can-ring.md).
 
 - [x] `feed watch` without a flag rings once per shown live event, and
       `--notify=off` rings for none: the bell is audible — confirmed by the owner
@@ -28,8 +30,8 @@ de diciembre de 2026; lo que sigue abierto son los frames visuales de los ticket
 - [x] Nothing new reaches stdout or stderr in any mode: a redirected watch is
       byte-identical to the base commit for the same scripted relay, and `--json`
       output is unchanged.
-- [ ] Backfill and `feed history` never ring, even with a mode enabled.
-- [ ] A filtered event is not signalled, because the rule is "shown", not
+- [x] Backfill and `feed history` never ring, even with a mode enabled.
+- [x] A filtered event is not signalled, because the rule is "shown", not
       "received"; the by-hand case is recorded in the manual testing document.
 - [x] With no console attached (the suite's pipes, a service, a redirected
       shell), the mode is a no-op and every exit code is unchanged.
@@ -48,4 +50,9 @@ de diciembre de 2026; lo que sigue abierto son los frames visuales de los ticket
   `internal/notify/notify_test.go` (`revive unused-parameter`), arreglados en el
   código, no con `//nolint`. `go test -race` no corre en esta máquina (sin
   cgo/gcc); lo cubre CI. Queda pendiente solo la campanada audible y los casos
-  B/C de `../manual-verification.md`.
+  B/C.
+- 2026-12-09 — la campanada audible y los casos B/C (backfill, evento filtrado y
+  `history`) se observaron a mano y quedaron registrados en
+  `docs/tickets/notifications/01-the-watch-can-ring.md` ("Chequeo a mano —
+  observación del dueño"). El documento de trabajo `manual-verification.md` se
+  borró: sus dos chequeos ya están registrados.

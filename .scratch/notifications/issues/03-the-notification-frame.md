@@ -14,13 +14,13 @@ test can pin its shape without a console. This is the client's first unit test.
 
 **Blocked by:** 01 (the call site and the sink), 02 (the sentence)
 
-**Status:** ready-for-human
+**Status:** done
 
 Chequeo visual pendiente: `--notify=osc` en una terminal soportada, anotando la
 terminal y su versión en `docs/cli-testing.md` (paso 13). La forma del frame ya está
 fijada por `client/internal/notify/frame_test.go`.
 
-- [ ] `--notify=osc` produces one system notification per shown live event on a
+- [x] `--notify=osc` produces one system notification per shown live event on a
       supporting terminal; the by-hand check and the terminal used are recorded in
       the manual testing document.
 - [x] The frame carries exactly one introducer and one terminator.
