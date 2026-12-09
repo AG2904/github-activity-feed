@@ -428,9 +428,14 @@ la URL no viaja. La razón completa está en ADR-0017.
 entorno identifica una de las terminales de la tabla y el bell cuando no. Tampoco
 pregunta nada.
 
-> El chequeo visual de estas filas queda pendiente de una mano humana: qué
-> terminal y qué versión se usó. La forma del frame sí está fijada por los tests
-> unitarios de `internal/notify`.
+> El chequeo visual está hecho para `OSC 777`: el 9 de diciembre de 2026, en
+> Windows Terminal Preview 1.26.3133.0 con `compatibility.allowOSC777: true`, una
+> notificación del sistema por tarjeta mostrada. El banner se ve unos segundos y
+> después queda en el centro de notificaciones: eso es Windows, no el cliente. El
+> toast del bell (`bellStyle: "notification"`) se verificó en la misma Preview y con
+> el mismo método: el cartel aparece, sin el texto del evento. Falta sólo la fila del
+> bell audible, que no tiene nada que observar más allá del sonido. La forma del frame
+> sí está fijada por los tests unitarios de `internal/notify`.
 
 ### Qué terminal entiende qué
 
@@ -444,7 +449,7 @@ anuncian juntos
 
 | Terminal | Secuencia | Qué hace falta |
 | --- | --- | --- |
-| Windows Terminal 1.26+ | `OSC 777` | `profiles.defaults."compatibility.allowOSC777": true`; apagado por defecto, así que sin eso la secuencia se descarta y solo queda el bell con el estilo que tengas elegido |
+| Windows Terminal 1.26+ | `OSC 777` | `profiles.defaults."compatibility.allowOSC777": true`; apagado por defecto. Sin eso la secuencia se descarta y **no hay campanada de respaldo**: `osc` y `auto` quedan en silencio, porque el cliente ya eligió el frame por vos. La señal que sí llega es `--notify bell`, con el estilo que tengas elegido |
 | Windows Terminal 1.26+ | bell → toast | `profiles.defaults."bellStyle": "notification"`; no necesita `allowOSC777` y no es el valor por defecto. El bell es un solo byte: el toast no lleva el texto del evento |
 | Windows Terminal <1.26 | — | ninguno de los dos existe: `osc` y `auto` no muestran nada y `bell` es la única señal |
 | Ghostty | `OSC 9` | entiende la secuencia sin configuración; su propio switch decide si muestra la notificación |

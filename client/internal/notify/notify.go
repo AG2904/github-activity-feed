@@ -144,9 +144,9 @@ func New(mode Mode, out io.Writer, escapes bool, lookup Lookup) *Sink {
 
 // Notify raises the signal for one event the feed showed. The bell carries no
 // event text at all, by construction; osc writes the one frame the terminal is
-// known to speak, and no bytes at all when the environment identified no
-// terminal. A write that fails is swallowed: a signal is never the session's
-// error.
+// known to speak — with an unidentified terminal the frame is OSC 9, the widest
+// sequence — and nothing at all when the console does not act on escapes. A
+// write that fails is swallowed: a signal is never the session's error.
 func (s *Sink) Notify(event activity.Event) {
 	if s == nil || s.out == nil {
 		return

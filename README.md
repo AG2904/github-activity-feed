@@ -147,7 +147,28 @@ Ninguno de los dos es obligatorio si se usa el camino dockerizado: véase
 
    Esa separación es deliberada: `feed watch | jq` recibe solo eventos.
 
-4. Para ver el contrato sin formato, una línea JSON por evento, tal como lo emite el
+4. Para que algo suene además de la tarjeta, `--notify`. Los cuatro valores son
+   `off`, `bell`, `osc` y `auto`, y `bell` es el default: sin flag, cada tarjeta
+   mostrada hace sonar la campana. `off` la silencia. Con el binario de npm, desde la
+   raíz del repositorio:
+
+   ```powershell
+   .\client\dist\feed-windows-amd64.exe watch --relay http://localhost:3000 --notify bell
+   ```
+
+   Con el binario de Go, el mismo comando se escribe `.\feed.exe …` dentro de `client\`.
+
+   La señal se escribe en el dispositivo de consola —`CONOUT$` en Windows, `/dev/tty` en
+   el resto—, nunca en stdout ni en stderr, así que `feed watch | jq` sigue recibiendo
+   solo eventos. La regla es un bell por evento mostrado: el backfill, `feed history` y
+   un evento filtrado no rinden. `osc` y `auto` escriben, en cambio, una notificación
+   del sistema por evento mostrado; `auto` elige entre esa notificación y el bell
+   según la terminal.
+
+   Qué terminales soportan cada señal y qué configuración necesita cada una está en
+   [`docs/cli-testing.md`](docs/cli-testing.md), paso 13.
+
+5. Para ver el contrato sin formato, una línea JSON por evento, tal como lo emite el
    relay. Con el binario de npm, desde la raíz del repositorio:
 
    ```powershell
@@ -156,7 +177,7 @@ Ninguno de los dos es obligatorio si se usa el camino dockerizado: véase
 
    Con el binario de Go, el mismo comando se escribe `.\feed.exe …` dentro de `client\`.
 
-5. Para consultar lo ya almacenado:
+6. Para consultar lo ya almacenado:
 
    ```powershell
    .\client\dist\feed-windows-amd64.exe history --relay http://localhost:3000 --json

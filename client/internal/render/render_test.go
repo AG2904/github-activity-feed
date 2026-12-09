@@ -1,8 +1,9 @@
 package render
 
-// In-package unit tests for the two pure helpers every card goes through:
-// Clean must strip every byte a terminal would act on, and relative must keep
-// the human boundaries of the freshness line.
+// In-package unit tests for the pieces every card goes through: Clean must strip
+// every byte a terminal would act on, relative must keep the human boundaries of
+// the freshness line, Sentence must be the one plain description of an event, and
+// the coloured card with its escapes removed must equal that sentence.
 
 import (
 	"strings"
