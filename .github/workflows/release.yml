@@ -82,7 +82,7 @@ jobs:
             client/dist/feed-darwin-arm64 \
             client/dist/SHA256SUMS \
             --title "$REF_NAME" \
-            --notes "Binaries for $REF_NAME. Built by the release workflow, with the tag as the reported version. Verify the download with \`sha256sum -c SHA256SUMS\` on Linux or \`shasum -a 256 -c SHA256SUMS\` on macOS." \
+            --notes "feed client binaries for $REF_NAME. Built by the release workflow, with the tag as the reported version. The client shows the activity feed in the terminal, and --notify=off|bell|osc|auto raises a signal outside the feed: bell is the default, one bell per shown event, written to the console device and never to stdout or stderr. Verify the download with \`sha256sum -c SHA256SUMS\` on Linux or \`shasum -a 256 -c SHA256SUMS\` on macOS." \
             --verify-tag \
             --draft
           gh release edit "$REF_NAME" --draft=false
