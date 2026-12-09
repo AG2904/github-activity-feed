@@ -10,9 +10,9 @@ El relay está del otro lado del cable y tiene su propio mapa:
 
 Si se prefiere ver antes de leer, hay tres diagramas versionados:
 
-- `.archify/architecture-cli-20261026-184344/cli.html` — los roles del CLI y cómo se
+- `.archify/architecture-cli-20261209-194500/cli.html` — los roles del CLI y cómo se
   conectan con el relay.
-- `.archify/architecture-file-calls-cli-20261026-185500/file-calls.html` — cada
+- `.archify/architecture-file-calls-cli-20261209-194800/file-calls.html` — cada
   archivo de `client/` como nodo y cada flecha con el nombre de la llamada que la
   cruza.
 - `.archify/sequence-cli-relay-20261025-122635/cli-relay.html` — la secuencia de
@@ -341,9 +341,11 @@ Son las cosas que un lector nuevo rompe sin querer. Cada una tiene su ADR.
   plano y sin TTY-gating —una sesión redirigida a un log merece la misma narración
   que una terminal—. Eso es lo que hace seguros `feed watch | jq` y `feed watch | tee`.
 - **La notificación no es salida.** El bell y el frame OSC se escriben en el
-  dispositivo de consola, nunca en stdout ni en stderr:
-  `feed watch | jq` y `feed watch 2> log` reciben exactamente lo mismo con
-  `--notify` prendido o apagado. La regla es "mostrado", no "recibido": el backfill
+  dispositivo de consola, nunca en stdout ni en stderr: el sink no tiene handle de
+  ninguno de los dos, así que `feed watch | jq` y `feed watch 2> log` reciben lo
+  mismo con `--notify` prendido o apagado. La tarjeta y la narración las compara
+  `TestWatchNotificationsLeaveTheStreamsAlone` sobre las dos corrientes, y un
+  subtest repite la comparación con `--json`. La regla es "mostrado", no "recibido": el backfill
   y `feed history` no rinden, y un evento filtrado tampoco. El frame es una
   plantilla fija sobre campos limpiados, con un solo introductor y un solo
   terminador del programa: el texto del evento no puede empezar una secuencia

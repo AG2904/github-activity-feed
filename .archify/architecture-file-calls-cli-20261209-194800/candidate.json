@@ -4,12 +4,12 @@
   "meta": {
     "title": "CLI en Go: cada archivo y la llamada que lo cruza",
     "locale": "es",
-    "output": ".archify/architecture-file-calls-cli-20261026-185500/file-calls.html",
+    "output": ".archify/architecture-file-calls-cli-20261209-194800/file-calls.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/AG2904/github-activity-feed.git",
       "provider": "github",
-      "revision": "aed90439587e64de646d7aa91b43e0fd2489bf33"
+      "revision": "b70a524588c2b4fe35adb5a38dee6627d7bf8cfa"
     }
   },
   "layout": {
@@ -40,7 +40,11 @@
       "tag": "despacho y códigos",
       "row": 1,
       "col": 0,
-      "sources": [{ "path": "client/internal/cli/cli.go", "line": 21, "end_line": 57 }]
+      "sources": [
+        { "path": "client/internal/cli/cli.go", "line": 21, "end_line": 57 },
+        { "path": "client/internal/cli/cli.go", "line": 87, "end_line": 103 },
+        { "path": "client/internal/cli/cli.go", "line": 115, "end_line": 128 }
+      ]
     },
     {
       "id": "watch",
@@ -50,7 +54,11 @@
       "tag": "el loop de la conexión",
       "row": 2,
       "col": 0,
-      "sources": [{ "path": "client/internal/cli/watch.go", "line": 25, "end_line": 130 }]
+      "sources": [
+        { "path": "client/internal/cli/watch.go", "line": 25, "end_line": 73 },
+        { "path": "client/internal/cli/watch.go", "line": 87, "end_line": 147 },
+        { "path": "client/internal/cli/watch.go", "line": 158, "end_line": 210 }
+      ]
     },
     {
       "id": "history",
@@ -60,7 +68,20 @@
       "tag": "una request, tres salidas",
       "row": 2,
       "col": 1,
-      "sources": [{ "path": "client/internal/cli/history.go", "line": 17, "end_line": 93 }]
+      "sources": [{ "path": "client/internal/cli/history.go", "line": 17, "end_line": 92 }]
+    },
+    {
+      "id": "terminal",
+      "type": "backend",
+      "label": "terminal_*.go",
+      "sublabel": "isTerminal por build tags",
+      "tag": "VT en Windows",
+      "row": 2,
+      "col": 2,
+      "sources": [
+        { "path": "client/internal/cli/terminal_windows.go", "line": 21, "end_line": 25 },
+        { "path": "client/internal/cli/terminal_other.go", "line": 9, "end_line": 11 }
+      ]
     },
     {
       "id": "backfill",
@@ -113,17 +134,28 @@
       "sources": [{ "path": "client/internal/cli/retry.go", "line": 19, "end_line": 40 }]
     },
     {
-      "id": "terminal",
+      "id": "notify",
       "type": "backend",
-      "label": "terminal_*.go",
-      "sublabel": "isTerminal por build tags",
-      "tag": "VT en Windows",
+      "label": "notify.go",
+      "sublabel": "Sink · New · Notify",
+      "tag": "la política de señal",
       "row": 4,
       "col": 2,
       "sources": [
-        { "path": "client/internal/cli/terminal_windows.go", "line": 21, "end_line": 25 },
-        { "path": "client/internal/cli/terminal_other.go", "line": 9, "end_line": 11 }
+        { "path": "client/internal/notify/notify.go", "line": 95, "end_line": 99 },
+        { "path": "client/internal/notify/notify.go", "line": 127, "end_line": 143 },
+        { "path": "client/internal/notify/notify.go", "line": 150, "end_line": 160 }
       ]
+    },
+    {
+      "id": "activity",
+      "type": "backend",
+      "label": "activity.go",
+      "sublabel": "Event · Parse · Match",
+      "tag": "9 campos",
+      "row": 5,
+      "col": 0,
+      "sources": [{ "path": "client/internal/activity/activity.go", "line": 31, "end_line": 41 }]
     },
     {
       "id": "emitter",
@@ -136,14 +168,18 @@
       "sources": [{ "path": "client/internal/cli/emitter.go", "line": 17, "end_line": 29 }]
     },
     {
-      "id": "activity",
+      "id": "frame",
       "type": "backend",
-      "label": "activity.go",
-      "sublabel": "Event · Parse · Match",
-      "tag": "9 campos",
-      "row": 6,
-      "col": 0,
-      "sources": [{ "path": "client/internal/activity/activity.go", "line": 31, "end_line": 41 }]
+      "label": "frame.go",
+      "sublabel": "Detect · Frame",
+      "tag": "OSC 9 · 777 · 99",
+      "row": 5,
+      "col": 2,
+      "sources": [
+        { "path": "client/internal/notify/frame.go", "line": 60, "end_line": 77 },
+        { "path": "client/internal/notify/frame.go", "line": 81, "end_line": 100 },
+        { "path": "client/internal/notify/frame.go", "line": 129, "end_line": 143 }
+      ]
     },
     {
       "id": "render",
@@ -152,7 +188,7 @@
       "sublabel": "Palette.Event",
       "tag": "la tarjeta",
       "row": 6,
-      "col": 1,
+      "col": 0,
       "sources": [{ "path": "client/internal/render/render.go", "line": 51, "end_line": 81 }]
     },
     {
@@ -162,8 +198,21 @@
       "sublabel": "Palette.Grouped",
       "tag": "el reporte por repo",
       "row": 6,
-      "col": 2,
+      "col": 1,
       "sources": [{ "path": "client/internal/render/grouped.go", "line": 26, "end_line": 45 }]
+    },
+    {
+      "id": "console",
+      "type": "external",
+      "label": "console_*.go",
+      "sublabel": "console()",
+      "tag": "CONOUT$ · /dev/tty",
+      "row": 6,
+      "col": 2,
+      "sources": [
+        { "path": "client/internal/cli/console_windows.go", "line": 23, "end_line": 29 },
+        { "path": "client/internal/cli/console_other.go", "line": 20, "end_line": 26 }
+      ]
     }
   ],
   "connections": [
@@ -183,7 +232,10 @@
     { "id": "stored-cli", "from": "stored", "to": "cli", "label": "fetch · endpoint" },
     { "id": "emitter-activity", "from": "emitter", "to": "activity", "label": "Parse · Match", "variant": "emphasis" },
     { "id": "emitter-render", "from": "emitter", "to": "render", "label": "Palette.Event", "variant": "emphasis" },
-    { "id": "emitter-grouped", "from": "emitter", "to": "grouped", "label": "Palette.Grouped" }
+    { "id": "emitter-grouped", "from": "emitter", "to": "grouped", "label": "Palette.Grouped" },
+    { "id": "watch-notify", "from": "watch", "to": "notify", "label": "signal.Notify", "variant": "emphasis" },
+    { "id": "notify-frame", "from": "notify", "to": "frame", "label": "Frame()" },
+    { "id": "notify-console", "from": "notify", "to": "console", "label": "escribe la señal" }
   ],
   "cards": [
     {
@@ -202,6 +254,16 @@
         "accept define qué es válido y qué se muestra: el vivo y el reporte no pueden discrepar",
         "paint escribe la tarjeta; group delega en render.Palette.Grouped",
         "El resumen de la sesión (total, merged, assigned) se cuenta en el mismo lugar"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "La señal va a la consola",
+      "items": [
+        "watch abre la consola del proceso con console() y se la pasa al sink: nunca stdout ni stderr",
+        "notify.go decide el modo (off, bell, osc, auto) y escribe; un fallo de escritura no es error de la sesión",
+        "frame.go arma el frame OSC que el terminal convierte en notificación, con un solo introductor y un terminador",
+        "Sólo rinden los eventos mostrados del vivo: el backfill y el historial nunca (ADR-0017)"
       ]
     },
     {

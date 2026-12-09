@@ -2,14 +2,14 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "CLI en Go: arquitectura actual (Fase 2 cerrada)",
+    "title": "CLI en Go: arquitectura actual (con la señal de notificaciones)",
     "locale": "es",
-    "output": ".archify/architecture-cli-20261026-184344/cli.html",
+    "output": ".archify/architecture-cli-20261209-194500/cli.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/AG2904/github-activity-feed.git",
       "provider": "github",
-      "revision": "aed90439587e64de646d7aa91b43e0fd2489bf33"
+      "revision": "b70a524588c2b4fe35adb5a38dee6627d7bf8cfa"
     }
   },
   "components": [
@@ -54,8 +54,9 @@
       "pos": [40, 420],
       "size": [210, 70],
       "sources": [
-        { "path": "client/internal/cli/watch.go", "line": 25, "end_line": 130 },
-        { "path": "client/internal/cli/watch.go", "line": 132, "end_line": 167 }
+        { "path": "client/internal/cli/watch.go", "line": 25, "end_line": 73 },
+        { "path": "client/internal/cli/watch.go", "line": 87, "end_line": 147 },
+        { "path": "client/internal/cli/watch.go", "line": 158, "end_line": 210 }
       ]
     },
     {
@@ -127,7 +128,7 @@
       "tag": "--json · --group-by-repo",
       "pos": [340, 290],
       "size": [210, 70],
-      "sources": [{ "path": "client/internal/cli/history.go", "line": 17, "end_line": 93 }]
+      "sources": [{ "path": "client/internal/cli/history.go", "line": 17, "end_line": 92 }]
     },
     {
       "id": "stored",
@@ -161,6 +162,47 @@
       "pos": [340, 560],
       "size": [210, 70],
       "sources": [{ "path": "client/internal/cli/backfill.go", "line": 18, "end_line": 44 }]
+    },
+    {
+      "id": "notify",
+      "type": "backend",
+      "label": "notify.Sink",
+      "sublabel": "la señal: bell o frame",
+      "tag": "off · bell · osc · auto",
+      "pos": [660, 700],
+      "size": [200, 70],
+      "sources": [
+        { "path": "client/internal/notify/notify.go", "line": 95, "end_line": 99 },
+        { "path": "client/internal/notify/notify.go", "line": 127, "end_line": 143 },
+        { "path": "client/internal/notify/notify.go", "line": 150, "end_line": 160 }
+      ]
+    },
+    {
+      "id": "frame",
+      "type": "backend",
+      "label": "frame OSC",
+      "sublabel": "OSC 9 · 777 · 99",
+      "tag": "un introductor, un terminador",
+      "pos": [660, 840],
+      "size": [200, 70],
+      "sources": [
+        { "path": "client/internal/notify/frame.go", "line": 60, "end_line": 77 },
+        { "path": "client/internal/notify/frame.go", "line": 81, "end_line": 100 },
+        { "path": "client/internal/notify/frame.go", "line": 129, "end_line": 143 }
+      ]
+    },
+    {
+      "id": "console",
+      "type": "external",
+      "label": "consola del proceso",
+      "sublabel": "CONOUT$ · /dev/tty",
+      "tag": "nunca stdout ni stderr",
+      "pos": [660, 980],
+      "size": [200, 70],
+      "sources": [
+        { "path": "client/internal/cli/console_windows.go", "line": 23, "end_line": 29 },
+        { "path": "client/internal/cli/console_other.go", "line": 20, "end_line": 26 }
+      ]
     }
   ],
   "connections": [
@@ -179,7 +221,11 @@
     { "id": "emitter-renders", "from": "emitter", "to": "render", "label": "paint / group" },
     { "id": "render-writes", "from": "render", "to": "stdout", "label": "tarjeta / reporte", "variant": "emphasis" },
     { "id": "history-shows", "from": "history", "to": "emitter", "label": "shown()", "fromSide": "left", "toSide": "top" },
-    { "id": "backfill-paints", "from": "backfill", "to": "emitter", "label": "paint()", "fromSide": "left", "toSide": "top" }
+    { "id": "backfill-paints", "from": "backfill", "to": "emitter", "label": "paint()", "fromSide": "left", "toSide": "top" },
+    { "id": "watch-signals", "from": "watch", "to": "notify", "label": "Notify(event) tras la tarjeta", "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "id": "notify-frames", "from": "notify", "to": "frame", "label": "OSC: compone el frame", "fromSide": "bottom", "toSide": "top" },
+    { "id": "frame-writes", "from": "frame", "to": "console", "label": "los bytes del frame", "fromSide": "bottom", "toSide": "top" },
+    { "id": "notify-bells", "from": "notify", "to": "console", "label": "bell \\a", "variant": "emphasis", "fromSide": "left", "toSide": "left" }
   ],
   "cards": [
     {
@@ -209,6 +255,17 @@
         "El filtro local es actor o assignee, la misma regla que /history?user= (ADR-0001)",
         "--json escribe los bytes del relay; re-serializar cambiaría claves, nulls y milisegundos",
         "El evento tiene 9 campos: branch es nullable y se agregó en ADR-0013"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "La señal no es salida",
+      "items": [
+        "notify.Sink escribe en la consola del proceso (CONOUT$ en Windows, /dev/tty en el resto): nunca en stdout ni en stderr",
+        "watch abre la consola sólo si el modo lo pide; sin consola no hay dónde escribir y todo es no-op",
+        "El modo es --notify: off, bell, osc o auto; bell por defecto, y auto elige el frame o el bell desde el entorno",
+        "El frame es una plantilla fija: un introductor, un terminador y campos que pasan por render.Clean",
+        "Sólo rinden los eventos mostrados del vivo: el backfill y el historial nunca (ADR-0017)"
       ]
     },
     {
