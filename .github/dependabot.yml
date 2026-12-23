@@ -25,6 +25,16 @@ updates:
       - dependency-name: better-sqlite3
         versions:
           - '>=13.0.0 <14.0.0'
+      # typescript 7 is the Go port and its npm package ships only the `tsc`
+      # executable, not the programmatic compiler API the Nest CLI needs. Checked
+      # against 7.1.2 on 2026-12-23: `require('typescript')` exports only `version`
+      # and `versionMajorMinor`, and `npm run build` fails with the message the
+      # 2026-11-21 CI run shows ("the compiler API is expected to return in 7.1"
+      # -- it had not). The major stays held until a release restores that API;
+      # widen this then, and close the dependabot PR that was parked on it.
+      - dependency-name: typescript
+        versions:
+          - '>=7.0.0 <8.0.0'
     groups:
       # One PR for the whole NestJS family: they are released together and a
       # split set is a build that cannot be merged one piece at a time.
