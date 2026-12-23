@@ -46,7 +46,7 @@
   },
   "homepage": "https://github.com/AG2904/github-activity-feed#readme",
   "devDependencies": {
-    "@nestjs/cli": "^12.0.15",
+    "@nestjs/cli": "^12.1.0",
     "@nestjs/schematics": "^12.0.17",
     "@nestjs/testing": "^12.6.3",
     "@types/express": "^5.0.6",
