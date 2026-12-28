@@ -12,7 +12,7 @@ process is spawned and no dependency is added.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** done
 
 Verificación manual: el chequeo audible del bell quedó cerrado por el dueño el 5
 de diciembre de 2026; lo que sigue abierto son los frames visuales de los tickets

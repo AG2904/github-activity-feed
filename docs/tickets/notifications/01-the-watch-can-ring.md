@@ -303,19 +303,22 @@ escribir.
   "mostrado, no recibido" está en el código; el chequeo a mano está escrito en
   `docs/cli-testing.md:413` y es el que se hizo. Ningún test corre un watch con
   `--user` y un modo activo.
-- **Gap AC6**: sin consola adjunta el modo es no-op y los códigos de salida no cambian.
-  La mitad de los códigos está fijada por `TestWatchAcceptsEveryNotifyMode` (los cuatro
-  modos llegan al fallo de URL y salen con `1`) y por
-  `TestWatchNotificationsLeaveTheStreamsAlone` (Unix `0` por SIGINT, Windows `1` por
-  stdout cerrado); la mitad "sin consola" no la prueba la suite, y no puede: en Windows
-  el proceso de test está atado a una consola —por eso `silenceSignal`
-  (`client/test/harness_test.go:534-553`) apaga el flag en todos los watches— y en el
-  resto de las plataformas `/dev/tty` existe en la corrida normal. El no-op se sostiene
-  en `console()` devolviendo `nil` y en `Sink.Notify` retornando con writer nulo, no en
-  una observación. La observación manual de esta sesión no cubre este caso: el watch
-  corrió con consola adjunta, y el hallazgo de la terminal embebida —el byte del bell
-  sale pero esa consola no lo convierte en sonido— es un caso distinto, de consola
-  adjunta que no interpreta el bell, no del no-op sin dispositivo.
+- ✅ AC6: sin consola adjunta el modo es no-op y los códigos de salida no cambian.
+  `TestWatchRingsNowhereWithoutAConsole` (`client/test/notify_test.go`) arranca el watch
+  con el dispositivo de consola ausente —`DETACHED_PROCESS` en Windows, `Setsid` en
+  Unix, en `client/test/noconsole_test.go` y sus dos archivos por plataforma— y compara
+  la corrida con `--notify bell` contra la corrida con `--notify off`: stdout, stderr
+  (con el puerto del relay falso normalizado) y el código de salida tienen que ser
+  idénticos, y ningún byte de control puede aparecer en ninguno de los dos flujos. La
+  premisa se comprobó en esta máquina con una sonda: con `DETACHED_PROCESS` abrir
+  `CONOUT$` falla con "The handle is invalid", así que el sink queda con writer nulo y el
+  no-op es el que se observa, no el que se argumenta. Los códigos de salida ya estaban
+  fijados por `TestWatchAcceptsEveryNotifyMode` y por
+  `TestWatchNotificationsLeaveTheStreamsAlone`; esto agrega el caso que faltaba, y nada
+  del código de producción cambió para cerrarlo. La observación manual de esta sesión no
+  cubre este caso: el watch corrió con consola adjunta, y el hallazgo de la terminal
+  embebida —el byte del bell sale pero esa consola no lo convierte en sonido— es un caso
+  distinto, de consola adjunta que no interpreta el bell, no del no-op sin dispositivo.
 - ✅ AC7: una señal que no se puede entregar no aparece como error, no se reintenta y no
   cambia la cuenta `stopped · …`. `TestSinkSwallowsAFailedWrite`
   (`client/internal/notify/notify_test.go`) pasa un writer que rechaza toda escritura y

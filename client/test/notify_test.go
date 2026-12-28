@@ -136,3 +136,39 @@ func watchOneCard(t *testing.T, extra ...string) cardRun {
 	endSession(t, feed, stdout, relay, assignedFrame(notifyWhen.Add(30*time.Minute)))
 	return cardRun{stdout: seen, stderr: strings.ReplaceAll(feed.stderr.String(), relay.URL, "RELAY")}
 }
+
+// AC6 of ticket 01: a watch started with no console device attached still works
+// and the signal is a no-op. Both runs are detached the same way, so the only
+// difference between them is the mode: without somewhere to write, a bell that
+// cannot be delivered must not move a byte or an exit code.
+func TestWatchRingsNowhereWithoutAConsole(t *testing.T) {
+	off := detachedCard(t, "--notify", "off")
+	bell := detachedCard(t, "--notify", "bell")
+	if bell.stdout != off.stdout {
+		t.Errorf("stdout without a console = %q, want it identical to %q", bell.stdout, off.stdout)
+	}
+	if bell.stderr != off.stderr {
+		t.Errorf("stderr without a console = %q, want it identical to %q", bell.stderr, off.stderr)
+	}
+	for _, stream := range []string{off.stdout, off.stderr, bell.stdout, bell.stderr} {
+		if strings.ContainsRune(stream, '\a') || hasEscape(stream) {
+			t.Errorf("a control byte reached a stream with no console: %q", stream)
+		}
+	}
+}
+
+// detachedCard is watchOneCard for a child started with no console attached.
+func detachedCard(t *testing.T, extra ...string) cardRun {
+	t.Helper()
+
+	relay := newFakeRelay(t)
+	args := append([]string{"watch", "--relay", relay.URL, "--no-color"}, extra...)
+	feed, stdout := startFeedDetachedWithPipeStdout(t, args...)
+	relay.waitConnected(t)
+
+	relay.send(t, mergedFrame(notifyWhen))
+	seen := readUntil(t, stdout, "https://github.com/AG2904/github-activity-feed/pull/42")
+
+	endSession(t, feed, stdout, relay, assignedFrame(notifyWhen.Add(30*time.Minute)))
+	return cardRun{stdout: seen, stderr: strings.ReplaceAll(feed.stderr.String(), relay.URL, "RELAY")}
+}
