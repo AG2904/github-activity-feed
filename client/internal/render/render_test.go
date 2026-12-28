@@ -6,6 +6,7 @@ package render
 // the coloured card with its escapes removed must equal that sentence.
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 	"time"
@@ -288,6 +289,117 @@ func TestRelative(t *testing.T) {
 			when := now.Add(-tt.ago)
 			if got := relative(now, when); got != tt.want {
 				t.Fatalf("relative(%v, %v) = %q, want %q", now, when, got, tt.want)
+			}
+		})
+	}
+}
+
+// TestColouredCardMatchesTheBaseCommit pins the whole coloured card, byte for
+// byte, against what the renderer wrote before the notification feature (base
+// commit 74c20f7): the prefactor changed no byte a reader sees, and the
+// process-level expectations cannot see this form because colorEnabled only
+// turns escapes on when stdout is a terminal. The clock is fixed so the
+// freshness line is part of the fixture rather than of the day it runs.
+func TestColouredCardMatchesTheBaseCommit(t *testing.T) {
+	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	when := now.Add(-2*time.Hour - 30*time.Minute)
+	repo := "AG2904/github-activity-feed"
+	branch := "fix/memory-leak"
+	noBranch := ""
+	assignee := "tomas.ferreira"
+
+	tests := []struct {
+		name  string
+		event activity.Event
+		want  string
+	}{
+		{
+			name: "a merge with a branch",
+			event: activity.Event{
+				Type:       activity.TypePRMerged,
+				Repository: &repo,
+				Branch:     &branch,
+				Actor:      "maria.perez",
+				Subject:    "Fix memory leak in parser component",
+				Labels:     []string{"bug"},
+				URL:        "https://github.com/AG2904/github-activity-feed/pull/42",
+				When:       when,
+			},
+			want: "\x1b[36mmaria.perez\x1b[0m \x1b[32mmerged\x1b[0m \x1b[34mfix/memory-leak\x1b[0m \x1b[90minto\x1b[0m \x1b[32mmain\x1b[0m\n  \x1b[35m[bug]\x1b[0m \x1b[1m\x1b]8;;https://github.com/AG2904/github-activity-feed/pull/42\x1b\\Fix memory leak in parser component\x1b]8;;\x1b\\\x1b[0m\n  \x1b[90mAG2904/github-activity-feed\x1b[0m\x1b[90m · \x1b[0m\x1b[90m2h ago\x1b[0m\n",
+		},
+		{
+			name: "a merge without a branch",
+			event: activity.Event{
+				Type:       activity.TypePRMerged,
+				Repository: &repo,
+				Branch:     &noBranch,
+				Actor:      "maria.perez",
+				Subject:    "Prueba de tunel personal",
+				URL:        "https://github.com/AG2904/github-activity-feed/pull/999",
+				When:       when,
+			},
+			want: "\x1b[36mmaria.perez\x1b[0m \x1b[32mmerged\x1b[0m \x1b[90minto\x1b[0m \x1b[32mmain\x1b[0m\n  \x1b[1m\x1b]8;;https://github.com/AG2904/github-activity-feed/pull/999\x1b\\Prueba de tunel personal\x1b]8;;\x1b\\\x1b[0m\n  \x1b[90mAG2904/github-activity-feed\x1b[0m\x1b[90m · \x1b[0m\x1b[90m2h ago\x1b[0m\n",
+		},
+		{
+			name: "an assignment",
+			event: activity.Event{
+				Type:       activity.TypeIssueAssigned,
+				Repository: &repo,
+				Actor:      "maria.perez",
+				Subject:    "Ship the onboarding checklist",
+				Assignee:   &assignee,
+				Labels:     []string{"bug"},
+				URL:        "https://github.com/AG2904/github-activity-feed/issues/7",
+				When:       when,
+			},
+			want: "\x1b[36mmaria.perez\x1b[0m \x1b[33massigned\x1b[0m \x1b[90mto\x1b[0m \x1b[36mtomas.ferreira\x1b[0m\n  \x1b[35m[bug]\x1b[0m \x1b[1m\x1b]8;;https://github.com/AG2904/github-activity-feed/issues/7\x1b\\Ship the onboarding checklist\x1b]8;;\x1b\\\x1b[0m\n  \x1b[90mAG2904/github-activity-feed\x1b[0m\x1b[90m · \x1b[0m\x1b[90m2h ago\x1b[0m\n",
+		},
+		{
+			name: "a resolved closure",
+			event: activity.Event{
+				Type:       activity.TypeIssueClosed,
+				Repository: &repo,
+				Actor:      "lucia.gomez",
+				Subject:    "Prueba notificación",
+				Labels:     []string{"bug", "feedback"},
+				URL:        "https://github.com/AG2904/github-activity-feed/issues/9",
+				When:       when,
+			},
+			want: "\x1b[36mlucia.gomez\x1b[0m \x1b[37mclosed\x1b[0m\n  \x1b[35m[bug, feedback]\x1b[0m \x1b[1m\x1b]8;;https://github.com/AG2904/github-activity-feed/issues/9\x1b\\Prueba notificación\x1b]8;;\x1b\\\x1b[0m\n  \x1b[90mAG2904/github-activity-feed\x1b[0m\x1b[90m · \x1b[0m\x1b[90m2h ago\x1b[0m\n",
+		},
+		{
+			name: "a dismissal",
+			event: activity.Event{
+				Type:       activity.TypeIssueDismissed,
+				Repository: &repo,
+				Actor:      "lucia.gomez",
+				Subject:    "An idea that did not survive",
+				URL:        "https://github.com/AG2904/github-activity-feed/issues/11",
+				When:       when,
+			},
+			want: "\x1b[36mlucia.gomez\x1b[0m \x1b[31mdismissed\x1b[0m \x1b[90mas not planned\x1b[0m\n  \x1b[1m\x1b]8;;https://github.com/AG2904/github-activity-feed/issues/11\x1b\\An idea that did not survive\x1b]8;;\x1b\\\x1b[0m\n  \x1b[90mAG2904/github-activity-feed\x1b[0m\x1b[90m · \x1b[0m\x1b[90m2h ago\x1b[0m\n",
+		},
+		{
+			name: "an unknown type",
+			event: activity.Event{
+				Type:       "something.new",
+				Repository: &repo,
+				Actor:      "maria.perez",
+				Subject:    "A type this build does not know",
+				URL:        "https://github.com/AG2904/github-activity-feed/issues/12",
+				When:       when,
+			},
+			want: "\x1b[36mmaria.perez\x1b[0m \x1b[90msomething.new\x1b[0m\n  \x1b[1m\x1b]8;;https://github.com/AG2904/github-activity-feed/issues/12\x1b\\A type this build does not know\x1b]8;;\x1b\\\x1b[0m\n  \x1b[90mAG2904/github-activity-feed\x1b[0m\x1b[90m · \x1b[0m\x1b[90m2h ago\x1b[0m\n",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			if err := (Palette{Color: true}).Event(&buf, tt.event, now); err != nil {
+				t.Fatalf("Event() = %v", err)
+			}
+			if got := buf.String(); got != tt.want {
+				t.Errorf("coloured card = %q, want %q", got, tt.want)
 			}
 		})
 	}

@@ -121,10 +121,15 @@ Qué sostiene la afirmación de "byte-idéntico al commit base", prueba por prue
   `TestWatchNotificationsLeaveTheStreamsAlone` (`client/test/notify_test.go:72`) cierra el
   costado de la feature: la tarjeta con `--notify=off|bell|osc|auto` es idéntica a la
   tarjeta sin flag, y ningún stream recibe el bell ni el frame.
-- **Con color.** La forma coloreada no es observable desde un pipe:
-  `colorEnabled` (`client/internal/cli/cli.go:133`) exige que stdout sea una terminal, así
-  que la suite no puede escribir una tarjeta con escapes. Lo que sí queda fijado es el
-  `headline` coloreado, byte por byte, en `TestHeadlineColoursByState`.
+- **Con color.** La forma coloreada no es observable desde un proceso (`colorEnabled`,
+  `client/internal/cli/cli.go:133`, exige que stdout sea una terminal y la suite corre
+  sobre pipes), así que se fija a nivel de test unitario:
+  `TestColouredCardMatchesTheBaseCommit` (`client/internal/render/render_test.go`) pinta
+  la tarjeta completa con `Palette{Color: true}` para seis eventos con reloj fijo —merge
+  con rama, merge sin rama, asignación, cierre resuelto, despido y tipo desconocido— y la
+  compara byte a byte contra los literales que el commit base `74c20f7` escribía para esos
+  mismos eventos, capturados el 2026-12-28 en un worktree de ese commit.
+  `TestHeadlineColoursByState` sigue fijando el headline por estado.
 - **La frase compartida.** `TestColouredCardEqualsThePlainSentence` ata tarjeta y frase, y
   `TestFrameTextIsTheSentenceAndTheSubject` (`client/internal/notify/frame_test.go:264`)
   fija el título del frame con su propio literal. Las tres expectativas son
@@ -135,15 +140,17 @@ Qué sostiene la afirmación de "byte-idéntico al commit base", prueba por prue
 - ✅ AC1: cada tipo de evento tiene una frase plana derivada solo del evento —
   `TestSentence` (`client/internal/render/render_test.go:67`) cubre los cuatro tipos
   conocidos y un tipo desconocido.
-- gap AC2: la tarjeta renderizada es byte-idéntica a la del commit base en todas las
+- ✅ AC2: la tarjeta renderizada es byte-idéntica a la del commit base en todas las
   expectativas existentes, con color y sin color. La mitad **sin color** está probada por
   las expectativas end-to-end nombradas arriba (`mergedOutput` etc. y
-  `TestWatchNotificationsLeaveTheStreamsAlone`). La mitad **con color** no tiene caso a
-  nivel de proceso, y no puede tenerlo: `colorEnabled`
-  (`client/internal/cli/cli.go:133`) solo habilita escapes cuando stdout es una terminal,
-  y la suite corre sobre pipes. Lo que existe es el pin del `headline` coloreado en
-  `TestHeadlineColoursByState`; la tarjeta coloreada completa (título con OSC 8 y línea de
-  contexto) no está fijada byte a byte por ningún test.
+  `TestWatchNotificationsLeaveTheStreamsAlone`). La mitad **con color** la fija ahora
+  `TestColouredCardMatchesTheBaseCommit` (`client/internal/render/render_test.go`): seis
+  tarjetas coloreadas completas con reloj fijo comparadas byte a byte contra los
+  literales que el commit base `74c20f7` producía. El límite sigue en pie —nunca habrá caso
+  a nivel de proceso, porque `colorEnabled` (`client/internal/cli/cli.go:133`) solo
+  habilita escapes cuando stdout es una terminal—, pero la forma coloreada completa
+  (título con OSC 8 y línea de contexto) ya no queda sin pin: `TestHeadlineColoursByState`
+  la cubre por estado y el golden la cubre entera.
 - ✅ AC3: un test fija que la tarjeta coloreada, sin sus escapes, es igual a la frase
   plana, para los cuatro tipos conocidos y para uno desconocido —
   `TestColouredCardEqualsThePlainSentence` (`client/internal/render/render_test.go:126`),

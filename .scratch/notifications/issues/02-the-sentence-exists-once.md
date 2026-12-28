@@ -11,7 +11,7 @@ needs no console and no terminal to be verified.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** done
 
 Implementado en `ec41468`: `render.Sentence` es la frase plana y la tarjeta coloreada
 sale de los mismos segmentos. Sin chequeo manual pendiente más allá del merge.
