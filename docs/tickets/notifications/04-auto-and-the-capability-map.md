@@ -17,14 +17,15 @@ El trabajo entró con la cadena de notificaciones, mergeada en `main` con los PR
 #45–#53 (`main` en `b70a524`); esta porción es la que resuelve `auto` y entrega el
 mapa.
 
-**Discrepancia de forma, registrada y no corregida acá.** El criterio del ticket dice
-que la tabla por terminal vive en el documento de pruebas manuales, y el documento de
-pruebas manuales del cliente es `docs/cli-testing.md`. La tabla quedó ahí, en
-`docs/cli-testing.md:445-456` con su prosa en `docs/cli-testing.md:435-486`, y **no**
-en `docs/manual-testing.md`, que es el recorrido del relay y no menciona la
+**Discrepancia de forma, corregida el 2026-12-28.** El criterio del ticket decía que
+la tabla por terminal vive en "the manual testing document", sin nombrar archivo, y el
+documento de pruebas manuales del cliente es `docs/cli-testing.md`. La tabla quedó
+ahí, en `docs/cli-testing.md:445-456` con su prosa en `docs/cli-testing.md:435-486`, y
+**no** en `docs/manual-testing.md`, que es el recorrido del relay y no menciona la
 notificación ni una vez. El propio cuerpo del ticket ya apuntaba a `docs/cli-testing.md`
 ("paso 13"), y los tickets 05 y 06 nombran ese mismo archivo; la letra del criterio
-es la que quedó desalineada. Se detalla en AC3.
+era la que quedaba desalineada. Se corrigió el criterio del ticket para nombrar
+`docs/cli-testing.md`; ver AC3.
 
 ## Cambios Realizados
 
@@ -218,19 +219,16 @@ Windows Terminal) también queda pendiente de confirmación manual, como adviert
   stdout ni en stderr con `auto`). Ningún test puede observar la consola, así que la
   ausencia de sondeo se sostiene en la forma del código, no en una aserción de
   runtime; se dice acá en vez de insinuarlo.
-- **Gap explícito (AC3): el documento no es el que nombra el criterio.** El
-  criterio pide que el documento de pruebas manuales lleve la tabla por terminal, el
-  paso de habilitación de Windows Terminal, la nota del bell y el párrafo de tmux. Las
-  cuatro piezas existen y son correctas, pero viven en **`docs/cli-testing.md`** —
-  tabla en `docs/cli-testing.md:445-456`, habilitación y `bellStyle` en
-  `:458-476`, tmux y "ninguno de estos ajustes lo toca el cliente" en `:478-486`—,
-  no en `docs/manual-testing.md`, que es el recorrido del relay y no menciona la
-  notificación en ninguna línea. La razón de la desviación es que el documento de
-  pruebas manuales del cliente es `docs/cli-testing.md`; así lo dice el propio cuerpo
-  del ticket ("en `docs/cli-testing.md` (paso 13)"), así lo nombran los tickets 05 y
-  06, y así lo declara `docs/cli-flow.md:139-142`. Se registra como gap de forma, no
-  de contenido: si la intención era realmente `docs/manual-testing.md`, la tabla falta
-  ahí.
+- ✅ AC3: `docs/cli-testing.md` lleva la tabla por terminal, el paso de habilitación
+  de Windows Terminal, la nota del bell y el párrafo de tmux — tabla en
+  `docs/cli-testing.md:445-456`, habilitación y `bellStyle` en `:458-476`, tmux y
+  "ninguno de estos ajustes lo toca el cliente" en `:478-486`. El criterio decía "the
+  manual testing document" sin nombrar archivo y eso se prestaba a leerlo como
+  `docs/manual-testing.md`, que es el recorrido del relay y no menciona la
+  notificación; el 2026-12-28 el ticket se corrigió para nombrar
+  `docs/cli-testing.md`, que es lo que ya decían su propio cuerpo ("paso 13"), los
+  tickets 05 y 06 y `docs/cli-flow.md:139-142`. El contenido no cambió: era el nombre
+  en el criterio lo que estaba desalineado.
 - ✅ AC4: el flag y sus cuatro modos están listados donde se documenta el watch
   (`docs/cli-flow.md:35`, `:115-124`, `client/internal/cli/cli.go:66`,
   `client/internal/cli/watch.go:28`), y ADR-0017 queda citado en el punto donde se
@@ -240,5 +238,5 @@ Windows Terminal) también queda pendiente de confirmación manual, como adviert
 - ✅ AC5: el documento de flujo del cliente no gana lo que no necesita. La tabla de
   capacidades no está en el mapa: `docs/cli-flow.md:139-142` la remite a
   `docs/cli-testing.md`. El paso 8 describe el desvío de `auto` en dos líneas, sin
-  duplicar la tabla ni la prosa de `bellStyle`/`allowOSC777`/tmux. Misma nota que
-  AC3 sobre el nombre del documento destino.
+  duplicar la tabla ni la prosa de `bellStyle`/`allowOSC777`/tmux. El criterio ya
+  nombra `docs/cli-testing.md` (corregido el 2026-12-28, ver AC3).

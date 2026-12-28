@@ -12,7 +12,7 @@ statement that none of those terminal settings are touched by the client.
 
 **Blocked by:** 03 (the frame)
 
-**Status:** ready-for-human
+**Status:** done
 
 El efecto visual de `auto` se verifica junto con el frame del ticket 03, en
 `docs/cli-testing.md` (paso 13): la elección ya está fijada por
@@ -23,9 +23,9 @@ El efecto visual de `auto` se verifica junto con el frame del ticket 03, en
       pure function of an injected lookup, so no test depends on the machine it
       runs on.
 - [x] `auto` never probes the terminal and writes nothing to discover support.
-- [x] The manual testing document carries the per-terminal table, the Windows
+- [x] `docs/cli-testing.md` carries the per-terminal table, the Windows
       Terminal enablement step, the bell-style note, and the tmux paragraph.
 - [x] The flag and its four modes are listed where the watch is documented, and
       ADR-0017 is linked from the point where the decision is described.
 - [x] The client's flow document gains nothing it does not need: the capability
-      table belongs to the manual testing document, not to the map.
+      table belongs to `docs/cli-testing.md`, not to the map.
