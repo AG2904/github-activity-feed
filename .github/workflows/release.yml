@@ -30,7 +30,11 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
-          cache: npm
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
 
       - name: Set up Go 1.27
         # The build script shells out to `go build`; the version comes from the
@@ -41,7 +45,7 @@ jobs:
           cache: false
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Build the four binaries
         # FEED_VERSION makes the binary report the tag. package.json is not
@@ -49,7 +53,7 @@ jobs:
         # cut it.
         env:
           FEED_VERSION: ${{ github.ref_name }}
-        run: npm run cli:dist
+        run: bun run cli:dist
 
       - name: Checksum the binaries
         # `sha256sum` writes "<hash>  <name>" from the directory it runs in, which

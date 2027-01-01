@@ -11,6 +11,7 @@
 # Patched releases, not floating majors. Both lines ship security releases on a
 # schedule, so the version here is the date of the last one (docs/docker.md).
 ARG NODE_VERSION=24.22.1
+ARG BUN_VERSION=1.5.0
 ARG GO_VERSION=1.27.3
 ARG ALPINE_VERSION=3.24.3
 
@@ -18,21 +19,27 @@ ARG ALPINE_VERSION=3.24.3
 # relay: the NestJS image. Two stages, because the toolchain that compiles
 # TypeScript and the native SQLite binding has no business in the runtime.
 # ---------------------------------------------------------------------------
+# The bun binary comes from its own image, pinned like the others: bun installs
+# the packages and runs the scripts, node still runs the relay.
+FROM oven/bun:${BUN_VERSION}-slim AS bun
+
 FROM node:${NODE_VERSION}-bookworm-slim AS relay-build
 WORKDIR /app
 
-# better-sqlite3 is a native addon. The compiler chain is here so npm can build
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+
+# better-sqlite3 is a native addon. The compiler chain is here so bun can build
 # it when no prebuilt binary matches this platform and ABI.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 make g++ \
  && rm -rf /var/lib/apt/lists/*
 
-COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci
+COPY package.json bun.lock ./
+RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile
 
 COPY tsconfig.json tsconfig.build.json nest-cli.json ./
 COPY src ./src
-RUN npm run build && npm prune --omit=dev
+RUN bun run build && bun prune --production
 
 FROM node:${NODE_VERSION}-bookworm-slim AS relay
 ENV NODE_ENV=production

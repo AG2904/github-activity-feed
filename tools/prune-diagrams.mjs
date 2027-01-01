@@ -92,7 +92,7 @@ if (checkOnly) {
     console.error(
       `\nprune-diagrams: ${staleTracked.length} superseded diagram run(s) are in the repository and in the remote.`,
     );
-    console.error('Run `npm run diagrams:prune`, then commit and push: the deletion has to travel.');
+    console.error('Run `bun run diagrams:prune`, then commit and push: the deletion has to travel.');
     process.exit(1);
   }
   if (staleUntracked.length > 0) {
@@ -100,7 +100,7 @@ if (checkOnly) {
     // are the half of the mess that `git status` never shows.
     console.warn(
       `prune-diagrams: ${staleUntracked.length} superseded run(s) on disk are untracked; ` +
-        '`npm run diagrams:prune` removes them.',
+        '`bun run diagrams:prune` removes them.',
     );
   }
   console.log(

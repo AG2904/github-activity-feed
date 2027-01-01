@@ -3,7 +3,7 @@
 // targets with --dist. A Node script rather than a shell line because the
 // targets need environment variables, and `CGO_ENABLED=0 GOOS=linux go build`
 // is not a command any Windows shell understands; Node is already here because
-// npm is what runs this.
+// bun is what runs this.
 //
 // Both modes build the same way: CGO_ENABLED=0 and -trimpath, so what a
 // developer runs is what a teammate downloads, and the version comes from

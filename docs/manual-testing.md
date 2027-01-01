@@ -32,13 +32,13 @@ PowerShell:
 
 ```powershell
 $env:GITHUB_WEBHOOK_SECRET = "un-secreto-largo-de-prueba"
-npm start
+bun run start
 ```
 
 Bash:
 
 ```bash
-GITHUB_WEBHOOK_SECRET=un-secreto-largo-de-prueba npm start
+GITHUB_WEBHOOK_SECRET=un-secreto-largo-de-prueba bun run start
 ```
 
 El secreto es propio: cualquier texto largo sirve, siempre que sea el mismo que se
@@ -48,10 +48,10 @@ use para firmar. No se commitea.
 Node (no hay `dotenv`). Las variables exportadas en la shell tienen prioridad sobre
 el archivo, así que las dos formas de arriba también sirven para sobrescribirlo.
 
-**Si `npm start` falla con `'npx' is not recognized`:** en el directorio raíz hay
-shims locales (`.cmd`, ignorados por git) que tapan a los binarios reales. Se
-esquivan llamando al CLI por ruta: `node ./node_modules/@nestjs/cli/bin/nest.js start`,
-o compilando y arrancando el JavaScript: `npm run build && node dist/main.js`.
+**Si `bun run start` falla porque un shim local tapa al binario:** en el directorio
+raíz puede haber shims locales (`.cmd`, ignorados por git). Se esquivan llamando al
+CLI por ruta: `node ./node_modules/@nestjs/cli/bin/nest.js start`, o compilando y
+arrancando el JavaScript: `bun run build && node dist/main.js`.
 
 ## Paso 2 — Confirmar que responde
 

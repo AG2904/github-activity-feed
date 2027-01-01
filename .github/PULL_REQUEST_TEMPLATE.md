@@ -8,9 +8,9 @@
 
 ## Verificación
 
-- [ ] Relay: `npm run build; npm run lint; npm test`
-- [ ] CLI: `npm run cli:lint; npm run cli:test`
-- [ ] Documentación: `npm run check:docs; npm run diagrams:prune -- --check`
+- [ ] Relay: `bun run build; bun run lint; bun run test`
+- [ ] CLI: `bun run cli:lint; bun run cli:test`
+- [ ] Documentación: `bun run check:docs; bun run diagrams:prune -- --check`
 
 ## Checklist
 

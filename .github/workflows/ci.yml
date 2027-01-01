@@ -63,19 +63,25 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
-          cache: npm
+
+      - name: Set up Bun
+        # The package manager and the script runner; the relay still runs on
+        # Node. The version is pinned to the one package.json records.
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: bun run build
 
       - name: Lint
-        run: npm run lint
+        run: bun run lint
 
       - name: Test (end-to-end)
-        run: npm test
+        run: bun run test
 
   client:
     name: Client (Go)
@@ -149,7 +155,7 @@ jobs:
         # internal/ changed.
         # -race instruments this test process only: the CLI binaries the
         # harness builds are separate processes and stay outside the race
-        # detector. It lives here and not in `npm run cli:test` so the local
+        # detector. It lives here and not in `bun run cli:test` so the local
         # loop keeps its speed.
         run: go test -count=1 -race ./...
 

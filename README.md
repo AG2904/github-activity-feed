@@ -66,13 +66,13 @@ Ninguno de los dos es obligatorio si se usa el camino dockerizado: véase
 2. Instalar las dependencias:
 
    ```powershell
-   npm ci
+   bun install --frozen-lockfile
    ```
 
 3. Arrancar el relay:
 
    ```powershell
-   npm start
+   bun run start
    ```
 
    El relay carga `.env` al arrancar. Las variables exportadas en la shell tienen
@@ -98,11 +98,11 @@ Ninguno de los dos es obligatorio si se usa el camino dockerizado: véase
 ## CLI: arranque rápido
 
 1. Compilar el binario. El bloque siguiente se ejecuta desde la raíz del repositorio y
-   la opción integrada en npm deja el binario de la plataforma anfitriona en
+   la opción integrada en bun deja el binario de la plataforma anfitriona en
    `client/dist/`:
 
    ```powershell
-   npm run cli:build
+   bun run cli:build
    ```
 
    La salida nombra el archivo producido, por ejemplo
@@ -120,7 +120,7 @@ Ninguno de los dos es obligatorio si se usa el camino dockerizado: véase
 2. Con el relay en marcha, escuchar los eventos en vivo. El comando depende del camino
    de compilación y cada bloque indica desde dónde se ejecuta.
 
-   Opción npm, desde la raíz del repositorio:
+   Opción bun, desde la raíz del repositorio:
 
    ```powershell
    .\client\dist\feed-windows-amd64.exe watch --relay http://localhost:3000
@@ -149,7 +149,7 @@ Ninguno de los dos es obligatorio si se usa el camino dockerizado: véase
 
 4. Para que algo suene además de la tarjeta, `--notify`. Los cuatro valores son
    `off`, `bell`, `osc` y `auto`, y `bell` es el default: sin flag, cada tarjeta
-   mostrada hace sonar la campana. `off` la silencia. Con el binario de npm, desde la
+   mostrada hace sonar la campana. `off` la silencia. Con el binario de bun, desde la
    raíz del repositorio:
 
    ```powershell
@@ -169,7 +169,7 @@ Ninguno de los dos es obligatorio si se usa el camino dockerizado: véase
    [`docs/cli-testing.md`](docs/cli-testing.md), paso 13.
 
 5. Para ver el contrato sin formato, una línea JSON por evento, tal como lo emite el
-   relay. Con el binario de npm, desde la raíz del repositorio:
+   relay. Con el binario de bun, desde la raíz del repositorio:
 
    ```powershell
    .\client\dist\feed-windows-amd64.exe watch --relay http://localhost:3000 --json
@@ -195,7 +195,7 @@ Los pasos de arriba invocan el binario por su ruta, porque recién compilado tod
 no es un comando. Para tener `feed` a secas, como en la grabación del principio:
 
 ```powershell
-npm.cmd run cli:install
+bun run cli:install
 ```
 
 Compila el binario del host y lo copia a `~/bin/feed.exe` (o `~/bin/feed` en
