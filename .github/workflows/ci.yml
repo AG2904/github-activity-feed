@@ -142,7 +142,7 @@ jobs:
         # stdlib's export data, and a binary built with an older Go refuses a
         # newer one outright. v2.13 was built with Go 1.26 and failed the moment
         # go.mod asked for 1.27.3; v2.15 is built with Go 1.27.
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           version: v2.15
           # `uses:` steps do not read the job's working-directory default, so
