@@ -9,18 +9,19 @@
 version: 2
 
 updates:
-  # package.json + package-lock.json: the relay's runtime and dev tooling.
-  - package-ecosystem: npm
+  # package.json + bun.lock: the relay's runtime and dev tooling.
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
     # better-sqlite3 13 is held back on purpose. typeorm 1.1.2 declares
     # `peerOptional better-sqlite3 ^12.0.0`, and the relay image build
-    # (`npm prune --omit=dev`) re-resolves the tree and fails with ERESOLVE
-    # while `npm ci` from the lockfile stays green -- so the PR looks half
-    # healthy and can never merge. Widen this range once a typeorm release
-    # admits 13, and bump the `allowScripts` pin in package.json with it.
+    # (`bun prune --production`) re-resolves the tree from package.json and
+    # fails there, while `bun install --frozen-lockfile` from the lockfile stays
+    # green -- so the PR looks half healthy and can never merge. Widen this
+    # range once a typeorm release admits 13, and bump the `trustedDependencies`
+    # entry in package.json with it.
     ignore:
       - dependency-name: better-sqlite3
         versions:
