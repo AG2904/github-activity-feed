@@ -85,11 +85,11 @@ Los pasos 4 a 11 necesitan un relay vivo. El recorrido completo está en
 
 ```powershell
 $env:GITHUB_WEBHOOK_SECRET = "un-secreto-largo-de-prueba"
-npm start
+bun run start
 ```
 
 ```bash
-GITHUB_WEBHOOK_SECRET=un-secreto-largo-de-prueba npm start
+GITHUB_WEBHOOK_SECRET=un-secreto-largo-de-prueba bun run start
 ```
 
 El relay escucha en `http://localhost:3000` por defecto. Si se usa otro puerto, hay que

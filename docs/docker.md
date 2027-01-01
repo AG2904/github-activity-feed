@@ -77,19 +77,21 @@ compose, no por el túnel.
 
 ## Versiones: por qué estas y hasta cuándo
 
-Fijadas el **26 de octubre de 2026**, contra las fuentes oficiales:
+Fijadas el **26 de octubre de 2026** (bun se sumó el 28 de diciembre), contra las fuentes oficiales:
 
 | Imagen | Versión | Por qué esa |
 | --- | --- | --- |
 | `node` | `24.22.1-bookworm-slim` | LTS *Krypton*; `24.22.1` (20 oct 2026) es un release **de seguridad** según el índice de `nodejs.org/dist`. La línea 26 (26.12.1, 21 oct) también está parcheada pero todavía no es LTS. |
+| `oven/bun` | `1.5.0-slim` | solo presta el binario `bun` a la etapa de build del relay (instala y compila); el runtime sigue siendo `node` |
 | `golang` | `1.27.3-alpine` | última estable en `go.dev/dl`; 1.26.10 es la de la línea anterior. Un release de Go es, en la práctica, un parche de la stdlib que el binario lleva adentro. |
 | `alpine` | `3.24.3` | runtime del CLI: solo `ca-certificates` y un binario estático |
 
 El árbol de dependencias de producción del relay se consultó contra OSV el mismo
 día: **sin advisories** para `@nestjs/common`, `@nestjs/core`,
 `@nestjs/platform-express`, `@nestjs/typeorm`, `better-sqlite3`, `reflect-metadata`,
-`rxjs` ni `typeorm` en las versiones del lockfile. `npm audit` no se pudo usar aquí
-(el registry corta la conexión), y por eso la consulta fue directa a OSV.
+`rxjs` ni `typeorm` en las versiones del lockfile. La auditoría del gestor
+(`bun audit`, para entonces `npm audit`) no se pudo usar aquí (el registry corta la
+conexión), y por eso la consulta fue directa a OSV.
 
 ### Cómo se actualiza
 
@@ -97,6 +99,7 @@ Los números están en los `ARG` del `Dockerfile`, y nada más:
 
 ```dockerfile
 ARG NODE_VERSION=24.22.1
+ARG BUN_VERSION=1.5.0
 ARG GO_VERSION=1.27.3
 ARG ALPINE_VERSION=3.24.3
 ```

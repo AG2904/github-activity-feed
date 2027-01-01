@@ -9,7 +9,7 @@
 //      the mode. Nothing here runs elevated.
 //   2. It does not touch PATH. It reports where the binary went and, when that
 //      directory is not on PATH, says so — reading the environment, never writing
-//      it. Editing someone's PATH from an npm script is a change nobody remembers
+//      it. Editing someone's PATH from a bun script is a change nobody remembers
 //      making.
 //   3. It does not overwrite a binary it did not build. A different file under the
 //      target name is a refusal that asks for --force, so an unrelated `feed`

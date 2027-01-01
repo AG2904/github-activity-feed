@@ -324,7 +324,7 @@ lugar donde un cambio en el formato de los frames puede romperlo (ADR-0007).
 | `client/test/harness_test.go` | el relay falso de la suite | toda la suite |
 | `client/test/e2e_test.go` | los casos, siempre a través del binario | `go test` |
 | `client/test/security_test.go` | los contratos de borde: bytes de control, redirects y status | `go test` |
-| `client/tools/build.mjs` | los cuatro binarios con versión | `npm run` |
+| `client/tools/build.mjs` | los cuatro binarios con versión | `bun run` |
 
 La tabla dice **qué es** cada archivo, no qué funciones tiene. Los nombres viven
 en el código, que es la única fuente que no se puede desincronizar; esto es el
@@ -402,9 +402,9 @@ Son las cosas que un lector nuevo rompe sin querer. Cada una tiene su ADR.
   capas —gofmt, `go vet`, golangci-lint (errcheck, goimports, revive, govet y
   staticcheck; la config y sus exclusiones documentadas viven en
   `client/.golangci.yml`) y la suite con `-race`. Los chequeos estáticos también
-  corren en local: `npm run cli:lint` para `go vet` y `npm run cli:lint:static`
+  corren en local: `bun run cli:lint` para `go vet` y `bun run cli:lint:static`
   para golangci-lint, con la misma versión que fija CI (v2.15). Publicar binarios
-  sigue siendo manual, con `npm run cli:dist`.
+  sigue siendo manual, con `bun run cli:dist`.
 - **El detalle de los colores**: la paleta por rol vive en `render.go` —cian para las
   personas, verde para la integración, amarillo para la asignación, blanco para el
   cierre resuelto y rojo para el descarte, azul para la rama
@@ -436,7 +436,7 @@ este orden funciona:
 Para ejecutarlo y ver el resultado, desde `client/`:
 
 ```bash
-go build -o feed ./cmd/feed          # o, desde la raíz: npm run cli:build
+go build -o feed ./cmd/feed          # o, desde la raíz: bun run cli:build
 ./feed watch   --relay http://localhost:3000
 ./feed watch   --relay http://localhost:3000 --backfill 20
 ./feed history --relay http://localhost:3000
@@ -448,7 +448,7 @@ GOOS=windows GOARCH=amd64 go build -o feed.exe ./cmd/feed
 El relay tiene que estar arriba; los pasos para levantarlo y alimentarlo con un
 webhook firmado están en [`docs/manual-testing.md`](manual-testing.md). En Windows el
 binario es `feed.exe`, y `go test ./...` compila los dos binarios de prueba y tarda
-alrededor de dos minutos. `npm run cli:test` corre la suite local sin `-race`, para
+alrededor de dos minutos. `bun run cli:test` corre la suite local sin `-race`, para
 que el loop sea rápido; en CI la misma suite corre con `-race`, que instrumenta el
 proceso de test —los binarios hijos que arma el harness son procesos aparte y
 quedan fuera del detector de carreras—.

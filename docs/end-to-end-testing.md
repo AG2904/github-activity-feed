@@ -12,7 +12,7 @@ probar: cada una usa un doble del otro lado del cable.
 
 ## Camino corto
 
-1. Compilar los dos lados: `npm run build` y `cd client && go build -o feed ./cmd/feed`.
+1. Compilar los dos lados: `bun run build` y `cd client && go build -o feed ./cmd/feed`.
 2. Levantar el relay con un secreto y una base limpia.
 3. En otra terminal: `./feed watch --relay http://localhost:3000 --json`.
 4. Mandar los webhooks del [paso 4](#paso-4--el-recorrido-completo).
@@ -23,7 +23,7 @@ probar: cada una usa un doble del otro lado del cable.
 
 | Pieza | Verificado en esta máquina |
 | --- | --- |
-| Node + npm | v26.8.2 / npm 12.2.0 |
+| Node + Bun | v26.7.0 / Bun 1.5.0 |
 | Go | 1.27.3 (`go.mod` pide 1.27.3) |
 | Relay | build limpio, 54 tests e2e en ~14 s |
 | CLI | build limpio, `go test ./...` en ~2 min |
@@ -42,14 +42,14 @@ Tres ideas que ordenan todo lo que sigue:
 ## Paso 1 — Compilar los dos lados
 
 ```powershell
-npm run build
+bun run build
 ```
 
 ```bash
 cd client && go build -o feed ./cmd/feed && cd ..
 ```
 
-En Windows el binario queda en `client\feed.exe`. Si `npm run build` cuelga en esta
+En Windows el binario queda en `client\feed.exe`. Si `bun run build` cuelga en esta
 máquina, son los shims locales de la raíz: en este repo ya no están, y el arreglo es
 borrarlos, no rodearlos.
 
@@ -59,11 +59,11 @@ borrarlos, no rodearlos.
 $env:GITHUB_WEBHOOK_SECRET = "un-secreto-largo-de-prueba"
 $env:DATABASE_PATH = "./sistema.db"
 Remove-Item ./sistema.db -ErrorAction SilentlyContinue
-npm start
+bun run start
 ```
 
 ```bash
-GITHUB_WEBHOOK_SECRET=un-secreto-largo-de-prueba DATABASE_PATH=./sistema.db npm start
+GITHUB_WEBHOOK_SECRET=un-secreto-largo-de-prueba DATABASE_PATH=./sistema.db bun run start
 ```
 
 `GITHUB_WEBHOOK_SECRET` es obligatoria: sin ella el relay se niega a arrancar.
@@ -290,7 +290,7 @@ Dejar el `watch` conectado veinte o treinta segundos sin mandar webhooks.
 ## Paso 11 — Las dos suites
 
 ```powershell
-npm test
+bun run test
 ```
 
 ```bash
@@ -299,7 +299,7 @@ cd client && go test ./...
 
 | Suite | Qué cubre | Tiempo |
 | --- | --- | --- |
-| `npm test` — 54 casos | el relay sobre su frontera HTTP: firma, filtro, dedupe, stream, historial | ~14 s |
+| `bun run test` — 54 casos | el relay sobre su frontera HTTP: firma, filtro, dedupe, stream, historial | ~14 s |
 | `go test ./...` | el CLI sobre la costura del proceso: compila dos binarios y les habla con un relay falso | ~2 min |
 
 Ninguna necesita la otra mitad: la suite del relay no arranca el CLI y la del CLI no

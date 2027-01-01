@@ -29,7 +29,7 @@ updates:
       # typescript 7 is the Go port and its npm package ships only the `tsc`
       # executable, not the programmatic compiler API the Nest CLI needs. Checked
       # against 7.1.2 on 2026-12-23: `require('typescript')` exports only `version`
-      # and `versionMajorMinor`, and `npm run build` fails with the message the
+      # and `versionMajorMinor`, and `bun run build` fails with the message the
       # 2026-11-21 CI run shows ("the compiler API is expected to return in 7.1"
       # -- it had not). The major stays held until a release restores that API;
       # widen this then, and close the dependabot PR that was parked on it.

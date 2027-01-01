@@ -152,7 +152,7 @@ github-activity-feed/
     ├── internal/render/       # la tarjeta del feed y el reporte agrupado
     ├── internal/notify/       # la señal fuera del feed: bell, detección y frame OSC (ADR-0017)
     ├── internal/cli/          # dispatch, watch/history, emitter, idle y retry (ADR-0008)
-    ├── tools/build.mjs        # binarios estáticos y versión (`npm run cli:*`)
+    ├── tools/build.mjs        # binarios estáticos y versión (`bun run cli:*`)
     ├── test/                  # e2e sobre el límite del proceso
     └── go.mod
 ```
@@ -198,7 +198,7 @@ El identificador de entrega (`X-GitHub-Delivery`) **no** es un campo de este con
    - [x] Estructurar el binario con manejo de flags (conexión al relay, filtrado local): `watch` y `history`, con `--relay`/`$RELAY_URL`/default y el filtro local por Involvement (`--user`) y repositorio (`--repo`) — tickets 01, 05 y 07.
    - [x] Cliente de recepción en tiempo real (SSE) desde el Relay: parser a mano (ADR-0007), reconexión con backoff, timeout de inactividad como red de seguridad y backfill en la primera conexión — tickets 02, 04 y 06.
    - [x] Interfaz visual en terminal (formato legible, timestamps relativos): dos líneas por evento, badges con color, hipervínculos OSC 8 y reporte agrupado por repositorio — tickets 02 y 07.
-   - [x] Compilar binarios estáticos multiplataforma: `npm run cli:dist` para windows/amd64, linux/amd64, darwin/amd64 y darwin/arm64, con `CGO_ENABLED=0` y `-trimpath`, y la versión inyectada por `-ldflags` — ticket 08. Con esto la Fase 2 queda cerrada.
+   - [x] Compilar binarios estáticos multiplataforma: `bun run cli:dist` para windows/amd64, linux/amd64, darwin/amd64 y darwin/arm64, con `CGO_ENABLED=0` y `-trimpath`, y la versión inyectada por `-ldflags` — ticket 08. Con esto la Fase 2 queda cerrada.
 
 3. **Fase 3: Validación y Demo** — *completa*
    - [x] CI con **GitHub Actions** (typecheck, lint, suite e2e en cada PR): primera corrida verde en `main` (run `40050526347`, 24 de Octubre de 2026) y una corrida roja en un PR descartable que probó el gate de formato (run `40051037419`). Relay y cliente corren como jobs independientes, más un job de documentación (encoding y un solo directorio por diagrama).
@@ -228,7 +228,7 @@ El identificador de entrega (`X-GitHub-Delivery`) **no** es un campo de este con
 - [x] Autenticación migrada a HMAC `X-Hub-Signature-256` (PR #3).
 - [x] `GLOSSARY.md` actualizado a la terminología de GitHub. Los ADRs también: ADR-0002 y ADR-0005 reescritos, ADR-0003 corregido.
 - [x] Los tres tickets del filtro están en `main`: merge a `main` (ticket 02, PR #4), asignación crítica (ticket 03) y el barrido negativo con el fix del ingress (ticket 04). El 03 y el 04 aterrizaron directo en `main`, sin rama de feature: es un proyecto personal y el PR no aportaba.
-- [x] **Fase 2 (el CLI en Go) implementada y en `main`**: los ocho tickets de `.scratch/cli/`, con la suite del cliente en 46 casos sobre el límite del proceso y los cuatro binarios estáticos construibles con `npm run cli:dist`. Con esto la Fase 2 queda cerrada; lo que sigue es CI, publicación y demo (§7).
+- [x] **Fase 2 (el CLI en Go) implementada y en `main`**: los ocho tickets de `.scratch/cli/`, con la suite del cliente en 46 casos sobre el límite del proceso y los cuatro binarios estáticos construibles con `bun run cli:dist`. Con esto la Fase 2 queda cerrada; lo que sigue es CI, publicación y demo (§7).
 - [x] README del repositorio — escrito en el ticket 02 (23 de Octubre, 2026): arranque del relay y del CLI, contrato delegado al §6 y estado de las fases.
 - [x] CI (GitHub Actions) configurado y verificado: primera corrida verde en `main`
   (run `40050526347`, 24 de Octubre de 2026) y corrida roja en un PR descartable

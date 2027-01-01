@@ -3,7 +3,7 @@
 Two halves joined by a wire contract, never by a call path: a NestJS relay that
 receives webhooks and a Go CLI that reads its stream. `ARCHITECTURE.md` is the
 one-page view of both. The Go module is nested (ADR-0009), so `go` commands run
-from `client/` and `npm` commands run from the root.
+from `client/` and `bun` commands run from the root.
 
 - **Reaching the relay** — webhook auth, which events are critical, SSE fan-out,
   history: `docs/relay-flow.md`; code in `src/relay/`.
@@ -25,7 +25,7 @@ one read. For a structural question read `ARCHITECTURE.md`, then
 
 `.archify/` holds one directory per diagram, five in total, and the flow docs
 link to them. A regeneration writes a new timestamped directory instead of
-replacing the old one: run `npm run diagrams:prune` after regenerating, then
+replacing the old one: run `bun run diagrams:prune` after regenerating, then
 update the link in `docs/cli-flow.md` or `docs/relay-flow.md`. The command
 stages the deletion, so commit and push it — a copy left behind lives in the
 remote where nobody looks. The `docs` CI job fails if a superseded run is
